@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Privileged permissions granted to the bundled AppMarket app store. -->
-<permissions>
-    <privapp-permissions package="top.nkbe.appmarket">
-        <permission name="android.permission.INSTALL_PACKAGES"/>
-    </privapp-permissions>
-</permissions>
