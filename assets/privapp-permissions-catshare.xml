@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Privileged permissions granted to the bundled CatShare app. -->
-<permissions>
-    <privapp-permissions package="moe.reimu.catshare">
-        <permission name="android.permission.LOCAL_MAC_ADDRESS"/>
-    </privapp-permissions>
-</permissions>
