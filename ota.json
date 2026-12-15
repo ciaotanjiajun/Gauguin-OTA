@@ -8,8 +8,8 @@
         "filename": "lineage-24.0-20261111-microG-gauguin-mod-ota.zip",
         "os_patch_level": "2026-11-01",
         "os_sdk_level": 37,
-        "sha256": "319c6dd54aee3be3f96966a0ce837aebff68a2a8f87f67589b5110d99c699718",
-        "size": 1697510540,
+        "sha256": "202501828dc567be7d7723a53eb907ac2707949ba05fb93682d9658baea276cc",
+        "size": 1891283022,
         "url": "https://github.com/ciaotanjiajun/gauguin-ota/releases/download/ota-20261111/lineage-24.0-20261111-microG-gauguin-mod-ota.zip"
       }
     ]
