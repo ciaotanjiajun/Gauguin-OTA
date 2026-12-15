@@ -12,9 +12,9 @@
 
 ## 相对官方包的改动
 
-1. **应用替换（保留原版签名）**
+1. **应用替换与新增（保留原版签名）**
    - 删除 `product` 里的 F-Droid 与 `FDroidPrivilegedExtension`，替换为 **AppMarket**（`top.nkbe.appmarket`，授予 `INSTALL_PACKAGES` 支持静默安装）
-   - 加入 **CatShare**（`moe.reimu.catshare`，授予读取 `p2p0` MAC 权限）
+   - 新增 **CatShare**（`moe.reimu.catshare`）：互传工具（局域网/设备间传文件），授予读取 `p2p0` MAC 权限；它不是应用商店，与替换 F-Droid 无关
    - 删除 AOSP 键盘 `LatinIME`，换成 **Gboard**（Google 官方原版 APK，放在 `product/app/Gboard`）
 2. **自带 Updater OTA**
    - system 与 recovery ramdisk 的 `otacerts.zip` 均加入本项目的自签 OTA 证书
