@@ -11,7 +11,6 @@
 - **自签 OTA 信任链** + product `lineage.updater.uri` 指向本仓库 `ota.json`
 
 > - 底包是**官方原生 LineageOS**（不是 LineageOS for microG）；microG 组件直接来自 microG 官方 GitHub Release。
-> - 不包含 MicroGPlus、Mindful、NLP 包或 F-Droid。
 > - **20261209 已实测通过**。
 
 ## 下载（每个版本一个独立 Release）
