@@ -1,15 +1,15 @@
 [
   {
-    "datetime": 1796777796,
-    "type": "microG",
-    "version": "24.0-20261209-official-microG-gauguin",
+    "datetime": 1797405600,
+    "type": "NIGHTLY",
+    "version": "24.0-20261209-official-microG-gauguin-multiuser",
     "files": [
       {
         "filename": "lineage-24.0-20261209-official-microG-gauguin-mod-ota.zip",
         "os_patch_level": "2026-12-01",
         "os_sdk_level": 37,
-        "sha256": "9af2b636332df2c5fb9c495f7a7d3015a9ba0797236a0c9b463c5054aec09bdd",
-        "size": 1941031927,
+        "sha256": "0740ac91d1edb4e6a1e653586e9a84002d49ff826d3ad754213ba216a26bd57b",
+        "size": 1941032919,
         "url": "https://github.com/ciaotanjiajun/gauguin-ota/releases/download/ota-20261209/lineage-24.0-20261209-official-microG-gauguin-mod-ota.zip"
       }
     ]
