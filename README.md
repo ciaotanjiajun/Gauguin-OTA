@@ -1,23 +1,24 @@
 # LineageOS 24.0 官方底包 + 官方 microG（gauguin）改造 OTA
 
-小米 gauguin（Mi 10T Pro）的 **官方 LineageOS 24.0 + 官方上游 microG + 初始改造** 整包，无需 root，刷入后可用系统自带 Updater 直接 OTA。
+小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 **官方 LineageOS 24.0 + 官方上游 microG + 如下改造** 整包，无需 root，刷入后可用系统自带 Updater 直接 OTA。
 
-这里的「初始改造」指：
+本项目的改造内容：
 
 - **内置 AppMarket**（`top.nkbe.appmarket`，保留静默安装权限）
 - **内置 CatShare**（`moe.reimu.catshare`，互传工具）
 - **Gboard** 替换 AOSP LatinIME
+- **多用户解锁**（product `/etc/build.prop` 写入 `fw.max_users=4`、`fw.show_multiuserui=true`，对齐 Pixel 4 个可切换用户，自动启用访客模式）
 - **Gemini / Pixel 静态整合**（Google App、Gemini、NgaResources、feature XML、Google TTS、Pixel 10 Pro 静态属性）
 - **自签 OTA 信任链** + product `lineage.updater.uri` 指向本仓库 `ota.json`
 
 > - 底包是**官方原生 LineageOS**（不是 LineageOS for microG）；microG 组件直接来自 microG 官方 GitHub Release。
-> - **20261209 已实测通过**。
+> - **20261209 已实测通过**；含多用户解锁的 20261209 整包已更新到同一 Release，可直接通过系统 Updater 检测安装。
 
 ## 下载（每个版本一个独立 Release）
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261209 | 最新（已实测） | `lineage-24.0-20261209-official-microG-gauguin-mod-ota.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `9af2b636332df2c5fb9c495f7a7d3015a9ba0797236a0c9b463c5054aec09bdd` |
+| 20261209 | 最新（已实测） | `lineage-24.0-20261209-official-microG-gauguin-mod-ota.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `0740ac91d1edb4e6a1e653586e9a84002d49ff826d3ad754213ba216a26bd57b` |
 | 20261202 | 历史版本 | `lineage-24.0-20261202-official-microG-gauguin-mod-ota.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `473ce28654be970939cb0216360c4a4d406efc819522c3c13b1985b223f53ed7` |
 | 20261125 | 历史版本 | `lineage-24.0-20261125-official-microG-gauguin-mod-ota.zip` | [ota-20261125](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261125) | `7f99a942d4d9e18c3e75a40953397e382aea53a873587f4bdc2fe0cb520f8758` |
 
@@ -50,10 +51,14 @@
    - 加入 NgaResources、NGA / Gemini / Pixel Experience feature XML、GSA / TTS overlay、Google TTS，以及 Hotword hidden API 白名单
    - system/product 写入 Pixel 10 Pro（blazer）静态伪装属性（`ro.product.*`、`ro.build.fingerprint`、`ro.opa.eligible_device=true` 等）
    - 补齐 Velvet 的 privapp 权限白名单
-4. **语音唤醒**
+4. **多用户解锁（对齐 Pixel）**
+   - product `/etc/build.prop` 写入 `fw.max_users=4`、`fw.show_multiuserui=true`
+   - 开启「设置 → 系统 → 多用户」，最多 4 个可切换用户（机主 + 3 个附加用户），访客模式随多用户自动启用
+   - 不改框架 APK，不影响自签 OTA 信任链
+5. **语音唤醒**
    - 官方 LineageOS 底包本身已包含 `HotwordEnrollmentOKGoogleHEXAGON`、`HotwordEnrollmentXGoogleHEXAGON`、权限白名单以及 system_ext 的 `com.android.hotwordenrollment.common.util`，已原样保留
    - 需在 Google App 内授予麦克风权限并手动开启 Voice Match
-5. **保持官方文件结构**
+6. **保持官方文件结构**
    - Release 资产提供 `boot.img`、`dtbo.img`、`super_empty.img`、`vbmeta.img`、`vbmeta_system.img`，以及改造版 `mod-recovery.img`、`mod-ota.zip` 和各自 `.sha256sum`
    - 无需 root，不清数据；首次从官方未改造系统切换需先刷 `mod-recovery.img`；从本项目的旧改造版（同一自签证书）可直接在「设置 → 系统 → 更新」里 OTA
 
