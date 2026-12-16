@@ -1,9 +1,17 @@
 # LineageOS 24.0 官方底包 + 官方 microG（gauguin）改造 OTA
 
-小米 gauguin（Mi 10T Pro）的 **官方 LineageOS 24.0 + 官方上游 microG + 最初改造** 整包，无需 root，刷入后可用系统自带 Updater 直接 OTA。
+小米 gauguin（Mi 10T Pro）的 **官方 LineageOS 24.0 + 官方上游 microG + 初始改造** 整包，无需 root，刷入后可用系统自带 Updater 直接 OTA。
+
+这里的「初始改造」指：
+
+- **AppMarket 替换 F-Droid**（保留静默安装）
+- **CatShare** 互传工具
+- **Gboard** 替换 AOSP LatinIME
+- **Gemini / Pixel 静态整合**（Google App、Gemini、NgaResources、feature XML、Google TTS、Pixel 10 Pro 静态属性）
+- **自签 OTA 信任链** + product `lineage.updater.uri` 指向本仓库 `ota.json`
 
 > - 底包是**官方原生 LineageOS**（不是 LineageOS for microG）；microG 组件直接来自 microG 官方 GitHub Release。
-> - 不包含 MicroGPlus、Mindful 或 F-Droid。
+> - 不包含 MicroGPlus、Mindful、NLP 包或 F-Droid。
 > - **20261209 已实测通过**。
 
 ## 下载（每个版本一个独立 Release）
