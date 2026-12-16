@@ -18,7 +18,7 @@
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261209 | 最新（已实测） | `lineage-24.0-20261209-official-microG-gauguin-mod-ota.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `0740ac91d1edb4e6a1e653586e9a84002d49ff826d3ad754213ba216a26bd57b` |
+| 20261209 | 最新（已实测） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `0740ac91d1edb4e6a1e653586e9a84002d49ff826d3ad754213ba216a26bd57b` |
 | 20261202 | 历史版本 | `lineage-24.0-20261202-official-microG-gauguin-mod-ota.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `473ce28654be970939cb0216360c4a4d406efc819522c3c13b1985b223f53ed7` |
 | 20261125 | 历史版本 | `lineage-24.0-20261125-official-microG-gauguin-mod-ota.zip` | [ota-20261125](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261125) | `7f99a942d4d9e18c3e75a40953397e382aea53a873587f4bdc2fe0cb520f8758` |
 
