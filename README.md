@@ -4,8 +4,8 @@
 
 这里的「初始改造」指：
 
-- **AppMarket 替换 F-Droid**（保留静默安装）
-- **CatShare** 互传工具
+- **内置 AppMarket**（`top.nkbe.appmarket`，保留静默安装权限）
+- **内置 CatShare**（`moe.reimu.catshare`，互传工具）
 - **Gboard** 替换 AOSP LatinIME
 - **Gemini / Pixel 静态整合**（Google App、Gemini、NgaResources、feature XML、Google TTS、Pixel 10 Pro 静态属性）
 - **自签 OTA 信任链** + product `lineage.updater.uri` 指向本仓库 `ota.json`
