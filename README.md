@@ -1,83 +1,104 @@
 # LineageOS 24.0 官方底包 + 官方 microG（gauguin）改造 OTA
 
-小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 **官方 LineageOS 24.0 + 官方上游 microG + 如下改造** 整包，无需 root，刷入后可用系统自带 Updater 直接 OTA。
+小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 **官方 LineageOS 24.0 + 官方上游 microG + 改造** 整包，无需 root，刷入后可用系统自带 Updater 直接 OTA。
 
-本项目的改造内容：
+> 底包是**官方原生 LineageOS**（不是 LineageOS for microG）；microG 组件直接来自 microG 官方 GitHub Release。  
+> **20261216 已实测**：系统内 Updater OTA 安装正常，ViPER4Android 驱动识别正常（替换原版 AudioFX）。
 
-- **内置 AppMarket**（`top.nkbe.appmarket`，保留静默安装权限）
-- **内置 CatShare**（`moe.reimu.catshare`，互传工具）
-- **Gboard** 替换 AOSP LatinIME
-- **多用户解锁**（product `/etc/build.prop` 写入 `fw.max_users=4`、`fw.show_multiuserui=true`，对齐 Pixel 4 个可切换用户，自动启用访客模式）
-- **克隆应用（App Cloning）**（原生 AOSP 功能，内置 RRO overlay 开启克隆应用设置页与可克隆应用白名单，无需 GMS）
-- **Gemini / Pixel 静态整合**（Google App、Gemini、NgaResources、feature XML、Google TTS、Pixel 10 Pro 静态属性）
-- **自签 OTA 信任链** + product `lineage.updater.uri` 指向本仓库 `ota.json`
+## 当前版本（20261216）
 
-> - 底包是**官方原生 LineageOS**（不是 LineageOS for microG）；microG 组件直接来自 microG 官方 GitHub Release。
-> - **20261209 已实测通过**；含多用户解锁与克隆应用的 20261209 整包已更新到同一 Release，可直接通过系统 Updater 检测安装（需先刷过一次改造版 mod-recovery）。
+- **底包**：官方 LineageOS 24.0 `20261216`（`lineage-24.0-20261216-nightly-gauguin-signed.zip`，security patch 2026-12-01，SDK 37）
+- **官方上游 microG**：GmsCore 0.3.18.252432（`com.google.android.gms`）、FakeStore 0.3.18.40226（`com.android.vending`）、GsfProxy v0.1.0（`com.google.android.gsf`），以及对应 privapp 权限、default-permissions、sysconfig XML
+- **当前整包**：`lineage-24.0-20261216-nightly-gauguin-signed.zip`
+  - 大小：`1922911719` 字节
+  - sha256：`1c776036e4c102ad80fc62476eeae31ed1e8d6555cc3e5f1eb52a07110000a8d`
+- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-18 重新构建并更新了同一 `ota-20261216` Release（修正 ViPER 驱动加载路径与 recovery AVB，`ota.json` 时间戳已递增，手机 Updater 会正常提示更新）
 
-## 下载（每个版本一个独立 Release）
+## 改造内容
+
+1. **应用与系统组件**
+   - 内置 **AppMarket**（`top.nkbe.appmarket`，保留静默安装权限）
+   - 内置 **CatShare**（`moe.reimu.catshare`，互传工具）
+   - **Gboard** 替换 AOSP LatinIME（`product/app/Gboard`）
+   - **ViPER4Android 2.1.2**（`com.llsl.viper4android`，来自 `likelikeslike/ViPER4Android`）作为 `product/priv-app` 预装，并配置 `MODIFY_AUDIO_ROUTING` 特权白名单，免 root 使用
+   - **删除 system_ext 原版 AudioFX** 及 `/etc/permissions/AudioFX.xml`，由 ViPER4Android 取代
+   - 保留官方底包自带的 HotwordEnrollment 两个 APK、权限 XML 及 system_ext common util
+2. **ViPER4Android Legacy 驱动（免 root / 免开发者选项）**
+   - 驱动来自 `likelikeslike/ViPERFX_RE` v2.1.2（Legacy，非 AIDL），32/64 位 `libv4a_re.so` 写入 `/vendor/lib*/soundfx/`，SELinux 标签 `u:object_r:vendor_file:s0`
+   - vendor `/etc/audio_effects.xml` 注入 `v4a_re` 库与 `v4a_standard_re` 效果（UUID `90380da3-8536-4744-a6a3-5731970e640f`）
+   - 驱动放在 vendor 分区，供 vendor 进程中的 audio effect HAL（`libeffects.so`）直接加载；不依赖 root、Magisk 或开发者选项
+3. **microG**
+   - 直接使用官方上游 microG Release 组件，写入 product 并配置权限/sysconfig（不修改框架 APK）
+4. **多用户解锁（对齐 Pixel）**
+   - product `/etc/build.prop` 写入 `fw.max_users=4`、`fw.show_multiuserui=true`
+   - 最多 4 个可切换用户（机主 + 3 个附加用户），访客模式随多用户自动启用
+5. **克隆应用（AOSP App Cloning）**
+   - 原生 AOSP 功能，内置两个 RRO overlay 开启设置页与可克隆应用白名单：
+     - `CloneSettingsOverlay.apk`
+     - `CloneFrameworkOverlay.apk`
+   - 与普通多用户独立，无需 GMS / root
+6. **Gemini / Pixel 静态整合（无 root）**
+   - Google App（Velvet）、Gemini、NgaResources、NGA / Gemini / Pixel feature XML、Google TTS、GSA / TTS overlay
+   - Pixel 10 Pro（blazer）静态伪装属性（`ro.product.*`、`ro.build.fingerprint`、`ro.opa.eligible_device=true` 等）
+   - Velvet privapp 权限白名单
+7. **自签 OTA 与 Updater**
+   - system 与 recovery 的 `otacerts.zip` 内嵌本项目自签 OTA 证书；整包按 SignApk 格式自签
+   - product `/etc/build.prop` 写入 `lineage.updater.uri`，指向本仓库 `ota.json`
+   - **整包内置改造版 recovery**：包根目录 `recovery.img` 与 vendor `/etc/recovery.img` 均为改造版并补齐 AVB footer（修复点击安装后黑屏进 fastboot），同步 `/vendor/bin/install-recovery.sh` 的 recovery 分区 SHA1；即使开启「更新恢复模式」也不会刷回官方 Recovery
+
+## 下载
+
+当前 OTA 清单（手机 Updater 读取）：<https://raw.githubusercontent.com/ciaotanjiajun/gauguin-ota/main/ota.json>
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261209 | 最新（已实测） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `30e1cae74f75617532919fb99aac238bdebccb9551b6ecbd51ed9d43901b88e7` |
-| 20261202 | 历史版本 | `lineage-24.0-20261202-official-microG-gauguin-mod-ota.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `473ce28654be970939cb0216360c4a4d406efc819522c3c13b1985b223f53ed7` |
-| 20261125 | 历史版本 | `lineage-24.0-20261125-official-microG-gauguin-mod-ota.zip` | [ota-20261125](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261125) | `7f99a942d4d9e18c3e75a40953397e382aea53a873587f4bdc2fe0cb520f8758` |
+| 20261216 | 最新（已实测，含 ViPER4Android） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `1c776036e4c102ad80fc62476eeae31ed1e8d6555cc3e5f1eb52a07110000a8d` |
+| 20261209 | 历史版本（不含 ViPER4Android） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `30e1cae74f75617532919fb99aac238bdebccb9551b6ecbd51ed9d43901b88e7` |
+| 20261202 | 历史版本（不含 ViPER4Android） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `fc6b2d9808f3366355d3a2014c3ea781d3379e93302dff60314baf5a4b670abd` |
 
-- 当前 OTA 清单（手机 Updater 读取）：<https://raw.githubusercontent.com/ciaotanjiajun/gauguin-ota/main/ota.json>，指向最新 `20261209` 构建。
-- 每个 Release 都提供该版本完整的官方结构资产：`boot.img`、`dtbo.img`、`super_empty.img`、`vbmeta.img`、`vbmeta_system.img`，以及改造版 `mod-recovery.img`、标准命名 `lineage-24.0-<日期>-nightly-gauguin-signed.zip` 整包和各自 `.sha256sum`。
-- **保留策略**：和官方 LineageOS 下载站一致，仅保留最近 **3** 个构建（当前为 20261209 / 20261202 / 20261125）；更老的 `ota-YYYYMMDD` Release 会由每日定时任务自动清理（旧 LineageOS for microG 底包 `ota-20261111` 已按此策略清理）。
+- **保留策略**：和官方 LineageOS 下载站一致，仅保留最近 **3** 个 `ota-YYYYMMDD` 构建，更老的 Release 与 tag 自动清理。
+- 每个 Release 提供完整官方结构资产及 `.sha256sum`（共 14 个文件）：
+  - `lineage-24.0-<日期>-nightly-gauguin-signed.zip`（OTA 整包）
+  - `lineage-24.0-<日期>-nightly-gauguin-mod-recovery.img`（改造版 recovery）
+  - `lineage-24.0-<日期>-nightly-gauguin-boot.img`
+  - `lineage-24.0-<日期>-nightly-gauguin-dtbo.img`
+  - `lineage-24.0-<日期>-nightly-gauguin-super_empty.img`
+  - `lineage-24.0-<日期>-nightly-gauguin-vbmeta.img`
+  - `lineage-24.0-<日期>-nightly-gauguin-vbmeta_system.img`
+  - 以上每个文件对应的 `.sha256sum`
 
-## 当前版本（20261209）
+## OTA 与首次刷入
 
-- **底包**：官方 LineageOS 24.0 20261209（`lineage-24.0-20261209-nightly-gauguin-signed.zip`）
-- **官方上游 microG**：
-  - GmsCore 0.3.18.252432（`com.google.android.gms`）
-  - FakeStore 0.3.18.40226（`com.android.vending`）
-  - GsfProxy v0.1.0（`com.google.android.gsf`）
-  - 配套的 privapp 权限、default-permissions、sysconfig XML
-- 安全补丁：2026-12-01；SDK：37
+### 已在本项目改造系统上
 
-## 相对官方底包的改动
+打开 **设置 → 系统 → 更新**，检查更新并下载安装即可；安装后保留数据，无需 wipe。若同日期修订版已发布，版本字符串仍为 `24.0-20261216`，但 `ota.json` 内部时间戳更新，Updater 会提示可更新。
 
-1. **应用替换（保留原版签名）**
-   - 内置 **AppMarket**（`top.nkbe.appmarket`，授予 `INSTALL_PACKAGES` 支持静默安装）
-   - 内置 **CatShare**（`moe.reimu.catshare`，互传工具，不是应用商店替代品）
-   - 删除 AOSP 键盘 `LatinIME`，换成 **Gboard**（Google 官方原版 APK，放在 `product/app/Gboard`）
-2. **自带 Updater OTA**
-   - system 与 recovery ramdisk 的 `otacerts.zip` 均加入本项目的自签 OTA 证书
-   - 整包用自签证书按 SignApk 格式重新签名
-   - **整包内置改造版 recovery**：包内根目录 `recovery.img` 与 vendor `/etc/recovery.img` 均为加入自签证书的改造版，并同步 `/vendor/bin/install-recovery.sh` 校验 SHA1；即使系统更新里开启「更新恢复模式」，也只会写入改造版 recovery，不会刷回官方 2 证书 Recovery
-   - product `/etc/build.prop` 写入 `lineage.updater.uri` 指向本仓库 `ota.json`
-3. **Gemini / Pixel 静态整合（无 root）**
-   - 预装 Google App（Velvet 17.56.15.sa.arm64，Pixel Android 17 原版）与 Gemini（`com.google.android.apps.bard` 1.0.928324527）
-   - 加入 NgaResources、NGA / Gemini / Pixel Experience feature XML、GSA / TTS overlay、Google TTS，以及 Hotword hidden API 白名单
-   - system/product 写入 Pixel 10 Pro（blazer）静态伪装属性（`ro.product.*`、`ro.build.fingerprint`、`ro.opa.eligible_device=true` 等）
-   - 补齐 Velvet 的 privapp 权限白名单
-4. **多用户解锁（对齐 Pixel）**
-   - product `/etc/build.prop` 写入 `fw.max_users=4`、`fw.show_multiuserui=true`
-   - 开启「设置 → 系统 → 多用户」，最多 4 个可切换用户（机主 + 3 个附加用户），访客模式随多用户自动启用
-   - 不改框架 APK，不影响自签 OTA 信任链
-5. **克隆应用（AOSP App Cloning）**
-   - 原生 AOSP 功能，LineageOS 默认关闭页面并留空白名单；本包通过 product `/overlay/` 下的两个 RRO overlay 开启：
-     - `CloneSettingsOverlay.apk`：覆盖 `com.android.settings` 的 `config_cloned_apps_page_enabled=true`
-     - `CloneFrameworkOverlay.apk`：覆盖 `android` 的 `cloneable_apps` 数组，写入常用中英文应用白名单
-   - 与普通多用户独立；`fw.max_users` 只控制普通多用户，克隆应用底层会自动创建 Clone profile
-   - 无需 GMS / root，可在设置中搜索「克隆应用」或进入应用设置使用
-6. **语音唤醒**
-   - 官方 LineageOS 底包本身已包含 `HotwordEnrollmentOKGoogleHEXAGON`、`HotwordEnrollmentXGoogleHEXAGON`、权限白名单以及 system_ext 的 `com.android.hotwordenrollment.common.util`，已原样保留
-   - 需在 Google App 内授予麦克风权限并手动开启 Voice Match
-7. **保持官方文件结构**
-   - Release 资产提供 `boot.img`、`dtbo.img`、`super_empty.img`、`vbmeta.img`、`vbmeta_system.img`，以及改造版 `mod-recovery.img`、标准命名 `lineage-24.0-<日期>-nightly-gauguin-signed.zip` 整包和各自 `.sha256sum`
-   - 无需 root，不清数据；首次从官方未改造系统切换需先刷 `mod-recovery.img`；从本项目的旧改造版（同一自签证书）可直接在「设置 → 系统 → 更新」里 OTA
+### 从官方未改造系统首次切换
+
+官方原包恢复分区只信任官方证书，首次必须刷入改造版 recovery，再 sideload 改造整包（需要解锁 Bootloader、开启 USB 调试）：
+
+```bash
+adb reboot bootloader
+fastboot flash recovery lineage-24.0-20261216-nightly-gauguin-mod-recovery.img
+fastboot reboot recovery
+```
+
+进入 Lineage Recovery 后选择 `Apply update → Apply from ADB`，电脑执行：
+
+```bash
+adb sideload lineage-24.0-20261216-nightly-gauguin-signed.zip
+```
+
+安装完成后选择 `Reboot system now`，不要 Wipe data。之后即可在系统 Updater 内直接 OTA。
 
 ## 自动构建与更新
 
-- 云主机每日定时任务会检查官方 LineageOS API（<https://download.lineageos.org/api/v2/devices/gauguin/builds>）的 24.0 构建。
-- 发现新构建后：从官方镜像下载底包并校验 sha256 → 注入官方 microG 与上述改造并自签 → 发布独立 Release `ota-<日期>`（完整官方结构资产）→ 更新 `ota.json` → 自动清理最旧的 Release（仅保留最近 3 个）。
-- 手机「设置 → 系统 → 更新」检查更新即可下载安装，无需 root 或清数据。
+- 云主机每日定时检查官方 LineageOS API（<https://download.lineageos.org/api/v2/devices/gauguin/builds>）的 24.0 构建。
+- 发现新构建后：从官方镜像下载并校验 sha256 → 注入官方上游 microG 与上述改造并自签 → 发布独立 Release `ota-<日期>`（完整结构资产）→ 更新 `ota.json` → 自动清理最旧 Release（仅保留最近 3 个）。
+- 同一官方日期重新构建时，会覆盖对应 Release 的资产并同步更新 Release 标题、说明与 `ota.json` 时间戳。
 
 ## 备注
 
-- product 分区无需额外扩容：各版本官方完整 product 镜像本身有约 1.8GB+ 剩余空间，注入 microG 后空间仍充足。
 - 本项目与 LineageOS / LineageOS for microG / microG / Google 官方无关。
 - 构建脚本、签名密钥、素材与交接文档保存在私有仓库中，不在本公开仓库提供。
+- 本公开仓库仅保留 `README.md` 与手机 Updater 使用的 `ota.json`。
