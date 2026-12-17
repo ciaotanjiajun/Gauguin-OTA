@@ -1,9 +1,8 @@
-# LineageOS 24.0 官方底包 + 官方 microG（gauguin）改造 OTA
+# LineageOS 24.0（gauguin）系统包
 
-小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 **官方 LineageOS 24.0 + 官方上游 microG + 改造** 整包，无需 root，刷入后可用系统自带 Updater 直接 OTA。
+小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 LineageOS 24.0 系统包。
 
-> 底包是**官方原生 LineageOS**（不是 LineageOS for microG）；microG 组件直接来自 microG 官方 GitHub Release。  
-> **20261216 已实测**：系统内 Updater OTA 安装正常，ViPER4Android 驱动识别正常（替换原版 AudioFX）。
+**20261216 已实测**：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。无需 root，刷入后可直接使用系统自带更新 OTA。
 
 ## 当前版本（20261216）
 
@@ -14,7 +13,7 @@
   - sha256：`1c776036e4c102ad80fc62476eeae31ed1e8d6555cc3e5f1eb52a07110000a8d`
 - **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-18 重新构建并更新了同一 `ota-20261216` Release（修正 ViPER 驱动加载路径与 recovery AVB，`ota.json` 时间戳已递增，手机 Updater 会正常提示更新）
 
-## 改造内容
+## 相对官方 LineageOS 24.0 做的改动
 
 1. **应用与系统组件**
    - 内置 **AppMarket**（`top.nkbe.appmarket`，保留静默安装权限）
@@ -94,7 +93,7 @@ adb sideload lineage-24.0-20261216-nightly-gauguin-signed.zip
 ## 自动构建与更新
 
 - 云主机每日定时检查官方 LineageOS API（<https://download.lineageos.org/api/v2/devices/gauguin/builds>）的 24.0 构建。
-- 发现新构建后：从官方镜像下载并校验 sha256 → 注入官方上游 microG 与上述改造并自签 → 发布独立 Release `ota-<日期>`（完整结构资产）→ 更新 `ota.json` → 自动清理最旧 Release（仅保留最近 3 个）。
+- 发现新构建后：从官方镜像下载并校验 sha256 → 应用上述改动并自签 → 发布独立 Release `ota-<日期>`（完整结构资产）→ 更新 `ota.json` → 自动清理最旧 Release（仅保留最近 3 个）。
 - 同一官方日期重新构建时，会覆盖对应 Release 的资产并同步更新 Release 标题、说明与 `ota.json` 时间戳。
 
 ## 备注
