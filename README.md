@@ -2,7 +2,7 @@
 
 小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 LineageOS 24.0 系统包。
 
-**20261216 已实测**：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装、把原生音乐应用 Twelve 换成了自研 Flutter 播放器（最新稳定版 2026.12.19），系统显示的构建日期保持 LineageOS 原包日期（2026-12-16），保留 Hotword、Google App 与 Gemini 静态整合。
+**20261216 已实测**：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装、把原生音乐应用 Twelve 换成了自研 Flutter 播放器（最新稳定版 2026.12.19），系统显示的构建日期保持 LineageOS 原包日期（2026-12-16），保留 Hotword、Google App 与 Gemini 静态整合。历史版本 20261209、20261202 也已按同一最新流程重建并更新 Release（未单独实测）。
 
 ## 当前版本（20261216）
 
@@ -11,7 +11,7 @@
 - **当前整包**：`lineage-24.0-20261216-nightly-gauguin-signed.zip`
   - 大小：`1932230891` 字节
   - sha256：`ea7471c39909bbb1d0839d6b44625883badb19ae3a53a055fec4d5d4938f2ed0`
-- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-19 重新构建并更新了同一 `ota-20261216` Release（音乐播放器替换为 GitHub 最新稳定 Release `v2026.12.19` 的正式签名 arm64 APK，包名由 `com.example.cloud_player` 改为 `com.rinagi.music`、版本 2026.12.19，未使用预发布版本；系统“关于手机”显示的构建日期保持 LineageOS 原包日期 `Wed Dec 16 05:02:54 UTC 2026`，内部 `ro.build.date.utc` 与 `ota.json` 时间戳递增以支持同版本修订 OTA 检测；保留移除 Pixel 10 Pro 静态伪装、删除原版 Twelve、ViPER 驱动加载路径、recovery AVB 与 Hotword/Google/Gemini 组件）
+- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-19 重新构建并更新了同一 `ota-20261216` Release（音乐播放器替换为 GitHub 最新稳定 Release `v2026.12.19` 的正式签名 arm64 APK，包名由 `com.example.cloud_player` 改为 `com.rinagi.music`、版本 2026.12.19，未使用预发布版本；系统“关于手机”显示的构建日期保持 LineageOS 原包日期 `Wed Dec 16 05:02:54 UTC 2026`，内部 `ro.build.date.utc` 与 `ota.json` 时间戳递增以支持同版本修订 OTA 检测；保留移除 Pixel 10 Pro 静态伪装、删除原版 Twelve、ViPER 驱动加载路径、recovery AVB 与 Hotword/Google/Gemini 组件）。同批将历史版本 `20261209`、`20261202` 也按当前完整流程重建并替换 Release 资产，显示构建日期分别保持官方原包日期 `Wed Dec 9 00:56:36 UTC 2026`、`Wed Dec 2 02:11:56 UTC 2026`；根目录 `ota.json` 仍只指向最新的 `20261216`。
 
 ## 相对官方 LineageOS 24.0 做的改动
 
@@ -53,8 +53,8 @@
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
 | 20261216 | 最新（已实测 OTA/ViPER；最新修订替换为稳定版音乐播放器 2026.12.19，显示构建日期保持官方 2026-12-16） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `ea7471c39909bbb1d0839d6b44625883badb19ae3a53a055fec4d5d4938f2ed0` |
-| 20261209 | 历史版本（不含 ViPER4Android） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `30e1cae74f75617532919fb99aac238bdebccb9551b6ecbd51ed9d43901b88e7` |
-| 20261202 | 历史版本（不含 ViPER4Android） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `fc6b2d9808f3366355d3a2014c3ea781d3379e93302dff60314baf5a4b670abd` |
+| 20261209 | 历史版本（已按最新流程重建：ViPER4Android + 稳定版音乐 2026.12.19，显示构建日期保持官方 2026-12-09；未单独实测） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `0e1b0891f5dacdede9af9c586292fcb0eaa4faf908505df8a1f9b45c211506fa` |
+| 20261202 | 历史版本（已按最新流程重建：ViPER4Android + 稳定版音乐 2026.12.19，显示构建日期保持官方 2026-12-02；未单独实测） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `8db39559accd3530588e0cfeeee91041bb06c255f5b007441abe2457f4183250` |
 
 - **保留策略**：和官方 LineageOS 下载站一致，仅保留最近 **3** 个 `ota-YYYYMMDD` 构建，更老的 Release 与 tag 自动清理。
 - 每个 Release 提供完整官方结构资产及 `.sha256sum`（共 14 个文件）：
