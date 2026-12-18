@@ -2,16 +2,16 @@
 
 小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 LineageOS 24.0 系统包。
 
-**20261216 已实测**：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。无需 root，刷入后可直接使用系统自带更新 OTA。
+**20261216 已实测**：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装，保留 Hotword、Google App 与 Gemini 静态整合。
 
 ## 当前版本（20261216）
 
 - **底包**：官方 LineageOS 24.0 `20261216`（`lineage-24.0-20261216-nightly-gauguin-signed.zip`，security patch 2026-12-01，SDK 37）
 - **官方上游 microG**：GmsCore 0.3.18.252432（`com.google.android.gms`）、FakeStore 0.3.18.40226（`com.android.vending`）、GsfProxy v0.1.0（`com.google.android.gsf`），以及对应 privapp 权限、default-permissions、sysconfig XML
 - **当前整包**：`lineage-24.0-20261216-nightly-gauguin-signed.zip`
-  - 大小：`1922911719` 字节
-  - sha256：`1c776036e4c102ad80fc62476eeae31ed1e8d6555cc3e5f1eb52a07110000a8d`
-- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-18 重新构建并更新了同一 `ota-20261216` Release（修正 ViPER 驱动加载路径与 recovery AVB，`ota.json` 时间戳已递增，手机 Updater 会正常提示更新）
+  - 大小：`1922910792` 字节
+  - sha256：`0eebe9b54b10249b2be09ed44d2fb903da52dcdf94d73bab1a0b388678594181`
+- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-18 重新构建并更新了同一 `ota-20261216` Release（移除 Pixel 10 Pro 静态伪装以修复 GCam 类相机按快门闪退；保留 ViPER 驱动加载路径、recovery AVB 与 Hotword/Google/Gemini 组件；`ota.json` 时间戳已递增，手机 Updater 会正常提示更新）
 
 ## 相对官方 LineageOS 24.0 做的改动
 
@@ -36,9 +36,9 @@
      - `CloneSettingsOverlay.apk`
      - `CloneFrameworkOverlay.apk`
    - 与普通多用户独立，无需 GMS / root
-6. **Gemini / Pixel 静态整合（无 root）**
+6. **Gemini / Google 静态整合（无 root）**
    - Google App（Velvet）、Gemini、NgaResources、NGA / Gemini / Pixel feature XML、Google TTS、GSA / TTS overlay
-   - Pixel 10 Pro（blazer）静态伪装属性（`ro.product.*`、`ro.build.fingerprint`、`ro.opa.eligible_device=true` 等）
+   - 保留 `ro.opa.eligible_device=true` 与 Hotword 语音唤醒支持；不伪装 Pixel 机型、设备名或 `ro.build.fingerprint`，避免 GCam 类相机误走 Pixel 10 Pro 拍照管线
    - Velvet privapp 权限白名单
 7. **自签 OTA 与 Updater**
    - system 与 recovery 的 `otacerts.zip` 内嵌本项目自签 OTA 证书；整包按 SignApk 格式自签
@@ -51,7 +51,7 @@
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261216 | 最新（已实测，含 ViPER4Android） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `1c776036e4c102ad80fc62476eeae31ed1e8d6555cc3e5f1eb52a07110000a8d` |
+| 20261216 | 最新（已实测 OTA/ViPER；最新修订移除 Pixel 伪装） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `0eebe9b54b10249b2be09ed44d2fb903da52dcdf94d73bab1a0b388678594181` |
 | 20261209 | 历史版本（不含 ViPER4Android） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `30e1cae74f75617532919fb99aac238bdebccb9551b6ecbd51ed9d43901b88e7` |
 | 20261202 | 历史版本（不含 ViPER4Android） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `fc6b2d9808f3366355d3a2014c3ea781d3379e93302dff60314baf5a4b670abd` |
 
