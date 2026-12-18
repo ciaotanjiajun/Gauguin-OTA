@@ -2,16 +2,16 @@
 
 小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 LineageOS 24.0 系统包。
 
-**20261216 已实测**：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装，保留 Hotword、Google App 与 Gemini 静态整合。
+**20261216 已实测**：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装、把原生音乐应用 Twelve 换成了自研 Flutter 播放器，保留 Hotword、Google App 与 Gemini 静态整合。
 
 ## 当前版本（20261216）
 
 - **底包**：官方 LineageOS 24.0 `20261216`（`lineage-24.0-20261216-nightly-gauguin-signed.zip`，security patch 2026-12-01，SDK 37）
 - **官方上游 microG**：GmsCore 0.3.18.252432（`com.google.android.gms`）、FakeStore 0.3.18.40226（`com.android.vending`）、GsfProxy v0.1.0（`com.google.android.gsf`），以及对应 privapp 权限、default-permissions、sysconfig XML
 - **当前整包**：`lineage-24.0-20261216-nightly-gauguin-signed.zip`
-  - 大小：`1922910792` 字节
-  - sha256：`0eebe9b54b10249b2be09ed44d2fb903da52dcdf94d73bab1a0b388678594181`
-- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-18 重新构建并更新了同一 `ota-20261216` Release（移除 Pixel 10 Pro 静态伪装以修复 GCam 类相机按快门闪退；保留 ViPER 驱动加载路径、recovery AVB 与 Hotword/Google/Gemini 组件；`ota.json` 时间戳已递增，手机 Updater 会正常提示更新）
+  - 大小：`1932397571` 字节
+  - sha256：`4b85797257b375e280eb08c00c2eacd1a2498d983fe4b2aff139f6e8102fda2f`
+- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-18 重新构建并更新了同一 `ota-20261216` Release（移除 Pixel 10 Pro 静态伪装以修复 GCam 类相机按快门闪退；删除原版音乐应用 Twelve，内置自研 Flutter 播放器 `/app/Music/Music.apk`；保留 ViPER 驱动加载路径、recovery AVB 与 Hotword/Google/Gemini 组件；`ota.json` 时间戳已递增，手机 Updater 会正常提示更新）
 
 ## 相对官方 LineageOS 24.0 做的改动
 
@@ -19,6 +19,7 @@
    - 内置 **AppMarket**（`top.nkbe.appmarket`，保留静默安装权限）
    - 内置 **CatShare**（`moe.reimu.catshare`，互传工具）
    - **Gboard** 替换 AOSP LatinIME（`product/app/Gboard`）
+   - **自研音乐播放器**（`com.example.cloud_player`，Flutter + Rust，arm64，`extractNativeLibs=false`）预装为 `product/app/Music/Music.apk`，删除官方 `product/app/Twelve`（`org.lineageos.twelve`）
    - **ViPER4Android 2.1.2**（`com.llsl.viper4android`，来自 `likelikeslike/ViPER4Android`）作为 `product/priv-app` 预装，并配置 `MODIFY_AUDIO_ROUTING` 特权白名单，免 root 使用
    - **删除 system_ext 原版 AudioFX** 及 `/etc/permissions/AudioFX.xml`，由 ViPER4Android 取代
    - 保留官方底包自带的 HotwordEnrollment 两个 APK、权限 XML 及 system_ext common util
@@ -51,7 +52,7 @@
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261216 | 最新（已实测 OTA/ViPER；最新修订移除 Pixel 伪装） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `0eebe9b54b10249b2be09ed44d2fb903da52dcdf94d73bab1a0b388678594181` |
+| 20261216 | 最新（已实测 OTA/ViPER；最新修订移除 Pixel 伪装、替换音乐播放器） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `4b85797257b375e280eb08c00c2eacd1a2498d983fe4b2aff139f6e8102fda2f` |
 | 20261209 | 历史版本（不含 ViPER4Android） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `30e1cae74f75617532919fb99aac238bdebccb9551b6ecbd51ed9d43901b88e7` |
 | 20261202 | 历史版本（不含 ViPER4Android） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `fc6b2d9808f3366355d3a2014c3ea781d3379e93302dff60314baf5a4b670abd` |
 
