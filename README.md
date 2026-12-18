@@ -16,7 +16,7 @@
 ## 相对官方 LineageOS 24.0 做的改动
 
 1. **应用与系统组件**
-   - 内置 **AppMarket**（`top.nkbe.appmarket`，保留静默安装权限）
+   - 内置 **[AppMarket](https://github.com/HSSkyBoy/AppMarket)**（`top.nkbe.appmarket`，官方 v2.4.2 原签名 APK，保留静默安装权限）：开源多源应用商店，基于 Kotlin Multiplatform + COUI（ColorOS 17 设计风格），聚合小米 / vivo / OPPO / 华为 / 荣耀 / 三星 / TapTap / 豌豆荚 / 7723 / F-Droid / 应用宝 / Google Play / 酷安等 13 个应用源；支持多源搜索、更新检查、历史版本、增量更新、Shizuku / Root 静默安装、安装器自动回退与来源归因伪装；作为 `priv-app` 授予 `INSTALL_PACKAGES` 特权白名单后免 root 即可静默安装
    - 内置 **CatShare**（`moe.reimu.catshare`，互传工具）
    - **Gboard** 替换 AOSP LatinIME（`product/app/Gboard`）
    - **自研音乐播放器**（`com.example.cloud_player`，Flutter + Rust，arm64，`extractNativeLibs=false`）预装为 `product/app/Music/Music.apk`，删除官方 `product/app/Twelve`（`org.lineageos.twelve`）
@@ -97,8 +97,17 @@ adb sideload lineage-24.0-20261216-nightly-gauguin-signed.zip
 - 发现新构建后：从官方镜像下载并校验 sha256 → 应用上述改动并自签 → 发布独立 Release `ota-<日期>`（完整结构资产）→ 更新 `ota.json` → 自动清理最旧 Release（仅保留最近 3 个）。
 - 同一官方日期重新构建时，会覆盖对应 Release 的资产并同步更新 Release 标题、说明与 `ota.json` 时间戳。
 
+## 开源引用
+
+- [LineageOS](https://lineageos.org/) — LineageOS 24.0 官方底包、Recovery 与 Updater
+- [microG](https://github.com/microg/GmsCore) — 官方上游 GmsCore / FakeStore / GsfProxy 及配套权限、sysconfig 配置
+- [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) — 内置多源应用商店（官方 v2.4.2 APK，Apache License 2.0；基于 [YXBwbWFya2V0/AppMarket](https://github.com/YXBwbWFya2V0/AppMarket) 二次开发）。按原项目 README 声明：AppMarket 是纯客户端工具，不设中转服务器、不托管或分发第三方安装包，应用信息与 APK 均直接来自对应应用源，版权归各自所有者
+- [likelikeslike/ViPER4Android](https://github.com/likelikeslike/ViPER4Android)、[likelikeslike/ViPERFX_RE](https://github.com/likelikeslike/ViPERFX_RE) — ViPER4Android 2.1.2 及其 Legacy 驱动
+- [ciaotanjiajun/music](https://github.com/ciaotanjiajun/music) — 内置自研 Flutter + Rust 音乐播放器
+
 ## 备注
 
 - 本项目与 LineageOS / LineageOS for microG / microG / Google 官方无关。
+- AppMarket 等第三方开源组件归其原作者所有；本项目仅以官方原版 APK 预装，未修改其签名或代码。
 - 构建脚本、签名密钥、素材与交接文档保存在私有仓库中，不在本公开仓库提供。
 - 本公开仓库仅保留 `README.md` 与手机 Updater 使用的 `ota.json`。
