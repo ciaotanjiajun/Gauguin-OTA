@@ -9,12 +9,12 @@
 - **底包**：官方 LineageOS 24.0 `20261216`（`lineage-24.0-20261216-nightly-gauguin-signed.zip`，security patch 2026-12-01，SDK 37）
 - **官方上游 microG**：GmsCore 0.3.18.252432（`com.google.android.gms`）、FakeStore 0.3.18.40226（`com.android.vending`）、GsfProxy v0.1.0（`com.google.android.gsf`），以及对应 privapp 权限、default-permissions、sysconfig XML
 - **当前整包**：`lineage-24.0-20261216-nightly-gauguin-signed.zip`
-  - 大小：`1938547074` 字节
-  - sha256：`0da91e7701c1e9fae8273f1518a287b77650dcd0bd7fd621590d92c2193a6d79`
+  - 大小：`1938531712` 字节
+  - sha256：`42d61a42ccec92eadac9dce16bba62bdb75b2c97cf93c17eb9e26713b178ed04`
 - **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-19 再次重建并更新同一 `ota-20261216` Release：
   - 内置 **「互传」系统组件（互传联盟 + 谷歌互传融合）**：
     - 互传联盟：`com.android.catshare`（CatShare 源码构建，无桌面图标 priv-app），保留系统分享面板发送与接收服务；
-    - 谷歌互传：`dev.bluehouse.bada`（Bada 源码构建的 Google Quick Share 协议实现，fdroid 变体系统 app，约 11.2 MB），提供「互传」界面、系统分享面板发送、接收服务与 NFC 碰一碰；
+    - 谷歌互传：`dev.bluehouse.bada`（Bada 源码构建的 Google Quick Share 协议实现，fdroid 变体系统 app，约 11.2 MB），无桌面入口，提供系统分享面板发送、接收服务、接收确认弹窗与 NFC 碰一碰；
     - 统一 QS 磁贴 **「互传」**（由 CatShare 提供）：点击一次联动启停两套协议的接收端；两应用同签名，通过 signature 权限桥接；
     - 两应用均读取系统“设备名称”，运行时权限均首次开机预授
   - **不内置 Gemini APK**：只内置 Google App（Velvet）及其 NGA/Pixel 支持文件；Gemini 改为用户软件，用户可自行安装 `com.google.android.apps.bard`
@@ -28,7 +28,7 @@
    - 内置 **[AppMarket](https://github.com/HSSkyBoy/AppMarket)**（`top.nkbe.appmarket`，官方 v2.4.2 原签名 APK，保留静默安装权限）：开源多源应用商店，基于 Kotlin Multiplatform + COUI（ColorOS 17 设计风格），聚合小米 / vivo / OPPO / 华为 / 荣耀 / 三星 / TapTap / 豌豆荚 / 7723 / F-Droid / 应用宝 / Google Play / 酷安等 13 个应用源；支持多源搜索、更新检查、历史版本、增量更新、Shizuku / Root 静默安装、安装器自动回退与来源归因伪装；作为 `priv-app` 授予 `INSTALL_PACKAGES` 特权白名单后免 root 即可静默安装
    - **系统内置「互传」（互传联盟 + 谷歌互传融合）**：应用名与 QS 磁贴名统一为 **「互传」**，系统分享面板分别提供「通过互传发送（互传联盟）」与「通过互传发送（Quick Share）」两个入口
      - **互传联盟 · CatShare**（`com.android.catshare`，`/priv-app/CatShare/CatShare.apk`，版本 1.6 / versionCode 7，约 11.2 MB）：从 [kmod-midori/CatShare](https://github.com/kmod-midori/CatShare)（MIT，上游 commit `034a52b`）源码修改并自签，无 Launcher 图标；保留系统分享面板发送文件（`ShareActivity` 处理 `ACTION_SEND` / `ACTION_SEND_MULTIPLE`）、统一 QS 磁贴（`ReceiverTileService`，标签「互传」）与点对点接收服务；设备名改为实时读取系统“设备名称”（`Settings.Global.device_name`，回退 `bluetooth_name` / `BluetoothAdapter.name` / `Build.MODEL`）；包名改为 `com.android.catshare` 以避免与旧原签名 `moe.reimu.catshare` 冲突
-     - **谷歌互传 · Quick Share（Bada）**（`dev.bluehouse.bada`，`/app/QuickShare/QuickShare.apk`，版本 `20261123.01` / versionCode `2026112301`，约 11.2 MB）：从 [kyujin-cho/Bada](https://github.com/kyujin-cho/Bada)（GPL-3.0-or-later，上游 commit `8f92b7a2a85ee5747a114ed12bef3ac1cd57bdc3`）源码以 `fdroid` 变体构建（无自动更新/安装权限），不依赖 GMS，实现 Google Quick Share 协议（mDNS + BLE + Wi-Fi LAN/Wi-Fi Direct，支持与 Pixel/三星等原生 Quick Share 收发、PIN 确认、NFC 碰一碰）；保留「互传」桌面入口作为设置与发送界面，移除其独立 QS 磁贴，改由 CatShare 统一磁贴通过同签名 signature 权限桥接 Activity 联动启停接收端；与 CatShare 使用同一自签证书 `CN=CatShare Gauguin Mod`
+     - **谷歌互传 · Quick Share（Bada）**（`dev.bluehouse.bada`，`/app/QuickShare/QuickShare.apk`，版本 `20261123.01` / versionCode `2026112301`，约 11.2 MB）：从 [kyujin-cho/Bada](https://github.com/kyujin-cho/Bada)（GPL-3.0-or-later，上游 commit `8f92b7a2a85ee5747a114ed12bef3ac1cd57bdc3`）源码以 `fdroid` 变体构建（无自动更新/安装权限），不依赖 GMS，实现 Google Quick Share 协议（mDNS + BLE + Wi-Fi LAN/Wi-Fi Direct，支持与 Pixel/三星等原生 Quick Share 收发、PIN 确认、NFC 碰一碰）；不保留桌面图标/Launcher 入口（仅通过系统分享面板、QS 磁贴「互传」、接收通知与确认弹窗出现），移除其独立 QS 磁贴，改由 CatShare 统一磁贴通过同签名 signature 权限桥接 Activity 联动启停接收端；与 CatShare 使用同一自签证书 `CN=CatShare Gauguin Mod`
      - **统一 QS 磁贴「互传」**：一次点击同时启停互传联盟接收服务与 Quick Share 接收服务（打开可见性、关闭停止），磁贴状态跟随互传联盟接收服务
      - 权限预授：`default-permissions-catshare.xml` 与 `default-permissions-quickshare.xml` 分别在首次开机预授两应用的附近 Wi-Fi / 蓝牙 / 通知 / 位置 / 媒体 / 联系人等运行时权限
    - **Gboard** 替换 AOSP LatinIME（`product/app/Gboard`）
@@ -66,9 +66,9 @@
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261216 | 最新（Google App only / 无内置 Gemini / 系统内置「互传」：互传联盟 CatShare + 谷歌互传 Quick Share / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-16） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `0da91e7701c1e9fae8273f1518a287b77650dcd0bd7fd621590d92c2193a6d79` |
-| 20261209 | 历史版本（按最新流程重建：Google App only / 系统内置「互传」融合互传联盟 + 谷歌互传 / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-09；未单独实测） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `d87ef25f2232639b7cb92f5e5f08e2ebc7ee4a861165702a51d8261b255695fb` |
-| 20261202 | 历史版本（按最新流程重建：Google App only / 系统内置「互传」融合互传联盟 + 谷歌互传 / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-02；未单独实测） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `4688b75dc7a9e8839db8df2eeb9ede84c06a3310b85243bdc0ebce634648383e` |
+| 20261216 | 最新（Google App only / 无内置 Gemini / 系统内置「互传」：互传联盟 CatShare + 谷歌互传 Quick Share / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-16） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `42d61a42ccec92eadac9dce16bba62bdb75b2c97cf93c17eb9e26713b178ed04` |
+| 20261209 | 历史版本（按最新流程重建：Google App only / 系统内置「互传」融合互传联盟 + 谷歌互传 / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-09；未单独实测） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `b1d116ccfa5b3913c71cf79e20faae50eb1158eaac05f4f0ea1f406aa78a8c87` |
+| 20261202 | 历史版本（按最新流程重建：Google App only / 系统内置「互传」融合互传联盟 + 谷歌互传 / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-02；未单独实测） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `916b10a763b12c8f7233333ca4b27655e9731cdc53f52bfd975d072efbde1840` |
 
 - **保留策略**：和官方 LineageOS 下载站一致，仅保留最近 **3** 个 `ota-YYYYMMDD` 构建，更老的 Release 与 tag 自动清理。
 - 每个 Release 提供完整官方结构资产及 `.sha256sum`（共 14 个文件）：
