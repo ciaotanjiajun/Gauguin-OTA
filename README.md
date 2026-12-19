@@ -112,19 +112,20 @@ adb sideload lineage-24.0-20261216-nightly-gauguin-signed.zip
 - 发现新构建后：从官方镜像下载并校验 sha256 → 应用上述改动并自签 → 发布独立 Release `ota-<日期>`（完整结构资产）→ 更新 `ota.json` → 自动清理最旧 Release（仅保留最近 3 个）。
 - 同一官方日期重新构建时，会覆盖对应 Release 的资产并同步更新 Release 标题、说明与 `ota.json` 时间戳。
 
-## 开源引用
+## 开源引用（仅列实际使用的组件）
 
-- [LineageOS](https://lineageos.org/) — LineageOS 24.0 官方底包、Recovery 与 Updater
-- [microG](https://github.com/microg/GmsCore) — 官方上游 GmsCore / FakeStore / GsfProxy 及配套权限、sysconfig 配置
-- [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) — 内置多源应用商店（官方 v2.4.2 APK，Apache License 2.0；基于 [YXBwbWFya2V0/AppMarket](https://github.com/YXBwbWFya2V0/AppMarket) 二次开发）。按原项目 README 声明：AppMarket 是纯客户端工具，不设中转服务器、不托管或分发第三方安装包，应用信息与 APK 均直接来自对应应用源，版权归各自所有者
-- [kmod-midori/CatShare](https://github.com/kmod-midori/CatShare) — 内置「互传」的互传联盟协议源码来源（MIT License，上游 commit `034a52b67fd1a5834c9cb3de2656dc244f3c3b3b`）；其协议层已并入 Bada 宿主的 `:catshare` 库模块，移除 Compose/Launcher/独立磁贴，改为读取系统设备名称；修改版本同样按 MIT 许可提供
-- [kyujin-cho/Bada](https://github.com/kyujin-cho/Bada) — 内置「互传」的谷歌互传（Google Quick Share）协议源码来源（GPL-3.0-or-later，上游 commit `8f92b7a2a85ee5747a114ed12bef3ac1cd57bdc3`）；本项目使用 `fdroid` 变体构建，将其作为统一互传宿主并内嵌 CatShare 协议库，新增合并发现、统一磁贴与进程内接收联动；完整修改后的 GPLv3 源码补丁（含 `:catshare` 模块）随构建资产管理并按 GPL-3.0-or-later 提供
-- [likelikeslike/ViPER4Android](https://github.com/likelikeslike/ViPER4Android)、[likelikeslike/ViPERFX_RE](https://github.com/likelikeslike/ViPERFX_RE) — ViPER4Android 2.1.2 及其 Legacy 驱动
-- [ciaotanjiajun/music](https://github.com/ciaotanjiajun/music) — 内置自研 Flutter + Rust 音乐播放器
+- [LineageOS](https://lineageos.org/) — 使用 LineageOS 24.0 官方底包的 `system` / `product` / `system_ext` / `vendor` / `recovery` 镜像、Updater 与恢复模式
+- [microG](https://github.com/microg/GmsCore) — 使用官方上游 GmsCore 0.3.18.252432、FakeStore 0.3.18.40226、GsfProxy v0.1.0 的 APK 及配套 privapp 权限、default-permissions、sysconfig XML
+- [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) — 使用官方 v2.4.2 原签名 APK 作为内置多源应用商店（Apache License 2.0，未修改代码与签名）
+- [kmod-midori/CatShare](https://github.com/kmod-midori/CatShare) — 使用其互传联盟协议层源码（`models` / `services` / `utils` / `exceptions` / `BleSecurity`，MIT License，上游 commit `034a52b67fd1a5834c9cb3de2656dc244f3c3b3b`）并入 `:catshare` 库模块；未使用其 Compose UI、Launcher、独立磁贴与桥接 Activity
+- [kyujin-cho/Bada](https://github.com/kyujin-cho/Bada) — 使用其 Android 客户端源码作为统一「互传」宿主 `:app`（GPL-3.0-or-later，上游 commit `8f92b7a2a85ee5747a114ed12bef3ac1cd57bdc3`，`fdroid` 变体构建），并内嵌上述 CatShare 协议层；完整修改补丁（含 `:catshare` 模块）随构建资产提供
+- [likelikeslike/ViPER4Android](https://github.com/likelikeslike/ViPER4Android) — 使用 ViPER4Android 2.1.2 APK 作为内置音效应用
+- [likelikeslike/ViPERFX_RE](https://github.com/likelikeslike/ViPERFX_RE) — 使用 v2.1.2 Legacy 驱动 `libv4a_re.so`（32/64 位）写入 vendor `soundfx` 并配置 `audio_effects.xml`
+- [ciaotanjiajun/music](https://github.com/ciaotanjiajun/music) — 使用自研 Flutter + Rust 音乐播放器 `v2026.12.19` 正式版 arm64 APK
 
 ## 备注
 
-- 本项目与 LineageOS / LineageOS for microG / microG / Google 官方无关。
+- 本项目与 LineageOS / microG / Google 官方无关。
 - AppMarket、CatShare、Bada 等第三方开源组件归其原作者所有；本项目仅按各自许可证使用或修改，AppMarket 使用官方原版 APK 未修改其签名或代码。
 - 构建脚本、签名密钥、素材与交接文档保存在私有仓库中，不在本公开仓库提供。
 - 本公开仓库仅保留 `README.md` 与手机 Updater 使用的 `ota.json`；第三方组件源码与补丁（CatShare MIT、Bada GPL-3.0-or-later）保存在构建项目的 `assets/catshare/`、`assets/quickshare/` 中，其中 `assets/quickshare/quickshare-system.patch` 为统一宿主（含 `:catshare` 模块）相对 Bada 上游的完整补丁。
