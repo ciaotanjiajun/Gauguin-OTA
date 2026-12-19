@@ -2,22 +2,35 @@
 
 小米 gauguin（Redmi Note 9 Pro 5G / Mi 10i 5G）的 LineageOS 24.0 系统包。
 
-**20261216 已实测**：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装、把原生音乐应用 Twelve 换成了自研 Flutter 播放器（最新稳定版 2026.12.19），系统显示的构建日期保持 LineageOS 原包日期（2026-12-16），保留 Hotword、Google App 与 Gemini 静态整合。历史版本 20261209、20261202 也已按同一最新流程重建并更新 Release（未单独实测）。
+**20261216 已实测**（基础改造部分）：系统内更新（Updater）OTA 安装正常，ViPER4Android 驱动识别正常（已替换原版 AudioFX）。本次新增的「互传」融合组件（CatShare + Quick Share）与 Google App 开机热词修复尚未在真机实测。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装、把原生音乐应用 Twelve 换成了自研 Flutter 播放器（最新稳定版 2026.12.19）、把互传改为系统内置组件、**移除内置 Gemini（改由用户作为普通应用自行安装，只内置 Google App）**，并加入 Google App 默认助手 overlay 与录音/通知权限预授；**系统内置「互传」融合互传联盟（CatShare）与谷歌互传（Quick Share / Bada）两套协议**，统一由系统分享面板发送、QS 磁贴「互传」联动开关接收；系统显示的构建日期保持 LineageOS 原包日期（2026-12-16）。历史版本 20261209、20261202 也已按同一最新流程重建并更新 Release（未单独实测）。
 
 ## 当前版本（20261216）
 
 - **底包**：官方 LineageOS 24.0 `20261216`（`lineage-24.0-20261216-nightly-gauguin-signed.zip`，security patch 2026-12-01，SDK 37）
 - **官方上游 microG**：GmsCore 0.3.18.252432（`com.google.android.gms`）、FakeStore 0.3.18.40226（`com.android.vending`）、GsfProxy v0.1.0（`com.google.android.gsf`），以及对应 privapp 权限、default-permissions、sysconfig XML
 - **当前整包**：`lineage-24.0-20261216-nightly-gauguin-signed.zip`
-  - 大小：`1932230891` 字节
-  - sha256：`ea7471c39909bbb1d0839d6b44625883badb19ae3a53a055fec4d5d4938f2ed0`
-- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-19 重新构建并更新了同一 `ota-20261216` Release（音乐播放器替换为 GitHub 最新稳定 Release `v2026.12.19` 的正式签名 arm64 APK，包名由 `com.example.cloud_player` 改为 `com.rinagi.music`、版本 2026.12.19，未使用预发布版本；系统“关于手机”显示的构建日期保持 LineageOS 原包日期 `Wed Dec 16 05:02:54 UTC 2026`，内部 `ro.build.date.utc` 与 `ota.json` 时间戳递增以支持同版本修订 OTA 检测；保留移除 Pixel 10 Pro 静态伪装、删除原版 Twelve、ViPER 驱动加载路径、recovery AVB 与 Hotword/Google/Gemini 组件）。同批将历史版本 `20261209`、`20261202` 也按当前完整流程重建并替换 Release 资产，显示构建日期分别保持官方原包日期 `Wed Dec 9 00:56:36 UTC 2026`、`Wed Dec 2 02:11:56 UTC 2026`；根目录 `ota.json` 仍只指向最新的 `20261216`。
+  - 大小：`1938547074` 字节
+  - sha256：`0da91e7701c1e9fae8273f1518a287b77650dcd0bd7fd621590d92c2193a6d79`
+- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-19 再次重建并更新同一 `ota-20261216` Release：
+  - 内置 **「互传」系统组件（互传联盟 + 谷歌互传融合）**：
+    - 互传联盟：`com.android.catshare`（CatShare 源码构建，无桌面图标 priv-app），保留系统分享面板发送与接收服务；
+    - 谷歌互传：`dev.bluehouse.bada`（Bada 源码构建的 Google Quick Share 协议实现，fdroid 变体系统 app，约 11.2 MB），提供「互传」界面、系统分享面板发送、接收服务与 NFC 碰一碰；
+    - 统一 QS 磁贴 **「互传」**（由 CatShare 提供）：点击一次联动启停两套协议的接收端；两应用同签名，通过 signature 权限桥接；
+    - 两应用均读取系统“设备名称”，运行时权限均首次开机预授
+  - **不内置 Gemini APK**：只内置 Google App（Velvet）及其 NGA/Pixel 支持文件；Gemini 改为用户软件，用户可自行安装 `com.google.android.apps.bard`
+  - 新增 Google App 开机热词修复：product `/etc/default-permissions/default-permissions-google.xml` 预授 `RECORD_AUDIO` / `POST_NOTIFICATIONS`，`/overlay/AssistantFrameworkOverlay.apk` 将 `config_defaultAssistant` 设为 `com.google.android.googlequicksearchbox`（用于修复重启后需手动打开 Gemini 才能语音唤醒；该修复待实测）
+  - 沿用上一条同版本修订：音乐播放器替换为 GitHub 稳定 Release `v2026.12.19` 正式签名 arm64 APK（`com.rinagi.music`，未使用预发布版本）；系统“关于手机”显示的构建日期保持 LineageOS 原包日期 `Wed Dec 16 05:02:54 UTC 2026`，内部 `ro.build.date.utc` 与 `ota.json` 时间戳递增以支持同版本修订 OTA 检测
+  - 同批将历史版本 `20261209`、`20261202` 也按当前完整流程重建并替换 Release 资产，显示构建日期分别保持官方原包日期 `Wed Dec 9 00:56:36 UTC 2026`、`Wed Dec 2 02:11:56 UTC 2026`；根目录 `ota.json` 仍只指向最新的 `20261216`。
 
 ## 相对官方 LineageOS 24.0 做的改动
 
 1. **应用与系统组件**
    - 内置 **[AppMarket](https://github.com/HSSkyBoy/AppMarket)**（`top.nkbe.appmarket`，官方 v2.4.2 原签名 APK，保留静默安装权限）：开源多源应用商店，基于 Kotlin Multiplatform + COUI（ColorOS 17 设计风格），聚合小米 / vivo / OPPO / 华为 / 荣耀 / 三星 / TapTap / 豌豆荚 / 7723 / F-Droid / 应用宝 / Google Play / 酷安等 13 个应用源；支持多源搜索、更新检查、历史版本、增量更新、Shizuku / Root 静默安装、安装器自动回退与来源归因伪装；作为 `priv-app` 授予 `INSTALL_PACKAGES` 特权白名单后免 root 即可静默安装
-   - 内置 **CatShare**（`moe.reimu.catshare`，互传工具）
+   - **系统内置「互传」（互传联盟 + 谷歌互传融合）**：应用名与 QS 磁贴名统一为 **「互传」**，系统分享面板分别提供「通过互传发送（互传联盟）」与「通过互传发送（Quick Share）」两个入口
+     - **互传联盟 · CatShare**（`com.android.catshare`，`/priv-app/CatShare/CatShare.apk`，版本 1.6 / versionCode 7，约 11.2 MB）：从 [kmod-midori/CatShare](https://github.com/kmod-midori/CatShare)（MIT，上游 commit `034a52b`）源码修改并自签，无 Launcher 图标；保留系统分享面板发送文件（`ShareActivity` 处理 `ACTION_SEND` / `ACTION_SEND_MULTIPLE`）、统一 QS 磁贴（`ReceiverTileService`，标签「互传」）与点对点接收服务；设备名改为实时读取系统“设备名称”（`Settings.Global.device_name`，回退 `bluetooth_name` / `BluetoothAdapter.name` / `Build.MODEL`）；包名改为 `com.android.catshare` 以避免与旧原签名 `moe.reimu.catshare` 冲突
+     - **谷歌互传 · Quick Share（Bada）**（`dev.bluehouse.bada`，`/app/QuickShare/QuickShare.apk`，版本 `20261123.01` / versionCode `2026112301`，约 11.2 MB）：从 [kyujin-cho/Bada](https://github.com/kyujin-cho/Bada)（GPL-3.0-or-later，上游 commit `8f92b7a2a85ee5747a114ed12bef3ac1cd57bdc3`）源码以 `fdroid` 变体构建（无自动更新/安装权限），不依赖 GMS，实现 Google Quick Share 协议（mDNS + BLE + Wi-Fi LAN/Wi-Fi Direct，支持与 Pixel/三星等原生 Quick Share 收发、PIN 确认、NFC 碰一碰）；保留「互传」桌面入口作为设置与发送界面，移除其独立 QS 磁贴，改由 CatShare 统一磁贴通过同签名 signature 权限桥接 Activity 联动启停接收端；与 CatShare 使用同一自签证书 `CN=CatShare Gauguin Mod`
+     - **统一 QS 磁贴「互传」**：一次点击同时启停互传联盟接收服务与 Quick Share 接收服务（打开可见性、关闭停止），磁贴状态跟随互传联盟接收服务
+     - 权限预授：`default-permissions-catshare.xml` 与 `default-permissions-quickshare.xml` 分别在首次开机预授两应用的附近 Wi-Fi / 蓝牙 / 通知 / 位置 / 媒体 / 联系人等运行时权限
    - **Gboard** 替换 AOSP LatinIME（`product/app/Gboard`）
    - **自研音乐播放器**（`com.rinagi.music`，Flutter + Rust，arm64，`extractNativeLibs=false`，2026.12.19 最新稳定版正式签名，来源 [v2026.12.19](https://github.com/ciaotanjiajun/music/releases/tag/v2026.12.19)）预装为 `product/app/Music/Music.apk`，删除官方 `product/app/Twelve`（`org.lineageos.twelve`）
    - **ViPER4Android 2.1.2**（`com.llsl.viper4android`，来自 `likelikeslike/ViPER4Android`）作为 `product/priv-app` 预装，并配置 `MODIFY_AUDIO_ROUTING` 特权白名单，免 root 使用
@@ -37,10 +50,11 @@
      - `CloneSettingsOverlay.apk`
      - `CloneFrameworkOverlay.apk`
    - 与普通多用户独立，无需 GMS / root
-6. **Gemini / Google 静态整合（无 root）**
-   - Google App（Velvet）、Gemini、NgaResources、NGA / Gemini / Pixel feature XML、Google TTS、GSA / TTS overlay
+6. **Google App / Pixel 静态整合（不内置 Gemini）**
+   - 只内置 Google App（Velvet 17.56.15.sa.arm64）、NgaResources、NGA / Pixel feature XML、Google TTS、GSA / TTS overlay、Hotword hidden API 白名单、Velvet privapp 权限白名单
+   - **不内置 Gemini APK**：不再注入 `/priv-app/GeminiShell_305/GeminiShell_305.apk`；Gemini（`com.google.android.apps.bard`）作为普通用户软件由用户自行安装（AppMarket / Google Play / 自行提供 APK）
+   - **Google App 开机热词修复**：新增 `default-permissions-google.xml` 预授 Google App `RECORD_AUDIO`、`POST_NOTIFICATIONS`；新增 `AssistantFrameworkOverlay.apk`（product `/overlay`，target `android`）将 `config_defaultAssistant` 设为 `com.google.android.googlequicksearchbox`，让系统开机自动绑定 Google App 的 `GsaVoiceInteractionService`，不再依赖打开 Gemini 来拉起热词服务（待实测）
    - 保留 `ro.opa.eligible_device=true` 与 Hotword 语音唤醒支持；不伪装 Pixel 机型、设备名或 `ro.build.fingerprint`，避免 GCam 类相机误走 Pixel 10 Pro 拍照管线
-   - Velvet privapp 权限白名单
 7. **自签 OTA 与 Updater**
    - system 与 recovery 的 `otacerts.zip` 内嵌本项目自签 OTA 证书；整包按 SignApk 格式自签
    - product `/etc/build.prop` 写入 `lineage.updater.uri`，指向本仓库 `ota.json`
@@ -52,9 +66,9 @@
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261216 | 最新（已实测 OTA/ViPER；最新修订替换为稳定版音乐播放器 2026.12.19，显示构建日期保持官方 2026-12-16） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `ea7471c39909bbb1d0839d6b44625883badb19ae3a53a055fec4d5d4938f2ed0` |
-| 20261209 | 历史版本（已按最新流程重建：ViPER4Android + 稳定版音乐 2026.12.19，显示构建日期保持官方 2026-12-09；未单独实测） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `0e1b0891f5dacdede9af9c586292fcb0eaa4faf908505df8a1f9b45c211506fa` |
-| 20261202 | 历史版本（已按最新流程重建：ViPER4Android + 稳定版音乐 2026.12.19，显示构建日期保持官方 2026-12-02；未单独实测） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `8db39559accd3530588e0cfeeee91041bb06c255f5b007441abe2457f4183250` |
+| 20261216 | 最新（Google App only / 无内置 Gemini / 系统内置「互传」：互传联盟 CatShare + 谷歌互传 Quick Share / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-16） | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261216) | `0da91e7701c1e9fae8273f1518a287b77650dcd0bd7fd621590d92c2193a6d79` |
+| 20261209 | 历史版本（按最新流程重建：Google App only / 系统内置「互传」融合互传联盟 + 谷歌互传 / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-09；未单独实测） | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261209) | `d87ef25f2232639b7cb92f5e5f08e2ebc7ee4a861165702a51d8261b255695fb` |
+| 20261202 | 历史版本（按最新流程重建：Google App only / 系统内置「互传」融合互传联盟 + 谷歌互传 / 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-02；未单独实测） | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/gauguin-ota/releases/tag/ota-20261202) | `4688b75dc7a9e8839db8df2eeb9ede84c06a3310b85243bdc0ebce634648383e` |
 
 - **保留策略**：和官方 LineageOS 下载站一致，仅保留最近 **3** 个 `ota-YYYYMMDD` 构建，更老的 Release 与 tag 自动清理。
 - 每个 Release 提供完整官方结构资产及 `.sha256sum`（共 14 个文件）：
@@ -102,12 +116,14 @@ adb sideload lineage-24.0-20261216-nightly-gauguin-signed.zip
 - [LineageOS](https://lineageos.org/) — LineageOS 24.0 官方底包、Recovery 与 Updater
 - [microG](https://github.com/microg/GmsCore) — 官方上游 GmsCore / FakeStore / GsfProxy 及配套权限、sysconfig 配置
 - [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) — 内置多源应用商店（官方 v2.4.2 APK，Apache License 2.0；基于 [YXBwbWFya2V0/AppMarket](https://github.com/YXBwbWFya2V0/AppMarket) 二次开发）。按原项目 README 声明：AppMarket 是纯客户端工具，不设中转服务器、不托管或分发第三方安装包，应用信息与 APK 均直接来自对应应用源，版权归各自所有者
+- [kmod-midori/CatShare](https://github.com/kmod-midori/CatShare) — 内置「互传」的互传联盟协议源码来源（MIT License，上游 commit `034a52b67fd1a5834c9cb3de2656dc244f3c3b3b`）；本项目在源码基础上移除 Launcher 入口、改为读取系统设备名称、调整包名为 `com.android.catshare`、统一磁贴名为「互传」并联动谷歌互传接收端，自签后作为系统 priv-app 集成；修改版本同样按 MIT 许可提供
+- [kyujin-cho/Bada](https://github.com/kyujin-cho/Bada) — 内置「互传」的谷歌互传（Google Quick Share）协议源码来源（GPL-3.0-or-later，上游 commit `8f92b7a2a85ee5747a114ed12bef3ac1cd57bdc3`）；本项目使用 `fdroid` 变体构建并修改应用/分享入口名称、移除独立磁贴、增加同签名桥接 Activity 供统一磁贴启停接收端，修改后的 GPLv3 源码补丁随构建资产管理并按 GPL-3.0-or-later 提供
 - [likelikeslike/ViPER4Android](https://github.com/likelikeslike/ViPER4Android)、[likelikeslike/ViPERFX_RE](https://github.com/likelikeslike/ViPERFX_RE) — ViPER4Android 2.1.2 及其 Legacy 驱动
 - [ciaotanjiajun/music](https://github.com/ciaotanjiajun/music) — 内置自研 Flutter + Rust 音乐播放器
 
 ## 备注
 
 - 本项目与 LineageOS / LineageOS for microG / microG / Google 官方无关。
-- AppMarket 等第三方开源组件归其原作者所有；本项目仅以官方原版 APK 预装，未修改其签名或代码。
+- AppMarket、CatShare、Bada 等第三方开源组件归其原作者所有；本项目仅按各自许可证使用或修改，AppMarket 使用官方原版 APK 未修改其签名或代码。
 - 构建脚本、签名密钥、素材与交接文档保存在私有仓库中，不在本公开仓库提供。
-- 本公开仓库仅保留 `README.md` 与手机 Updater 使用的 `ota.json`。
+- 本公开仓库仅保留 `README.md` 与手机 Updater 使用的 `ota.json`；第三方组件源码与补丁（CatShare MIT、Bada GPL-3.0-or-later）保存在构建项目的 `assets/catshare/`、`assets/quickshare/` 中。
