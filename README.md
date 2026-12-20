@@ -1,4 +1,4 @@
-# LineageOS 24.0 系统包 | GauguinOta
+# LineageOS 24.0 系统包 | Gauguin-OTA
 
 小米 gauguin「Redmi Note 9 Pro 5G | Mi 10i 5G」的 LineageOS 24.0 系统包。
 
@@ -69,13 +69,13 @@
 
 ## 下载
 
-当前 OTA 清单「手机 Updater 读取」：<https://raw.githubusercontent.com/ciaotanjiajun/GauguinOta/main/ota.json>
+当前 OTA 清单「手机 Updater 读取」：<https://raw.githubusercontent.com/ciaotanjiajun/Gauguin-OTA/main/ota.json>
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261216 | 最新「Google App only \| 无内置 Gemini \| 系统内置「互传」统一组件：互传联盟 + 谷歌互传融合，Flutter 自研界面与设置，单分享入口/单磁贴自动选协议 \| 无应用内更新 \| 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-16」 | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/GauguinOta/releases/tag/ota-20261216) | `fab02c1dabd27b141ff973b222612cb727a0f39ce28949b7b8241a1a2b4d6d1c` |
-| 20261209 | 历史版本「按最新流程重建：Google App only \| 统一「互传」Flutter 自研界面 \| 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-9；未单独实测」 | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/GauguinOta/releases/tag/ota-20261209) | `f17df1153ede37cc0d247717416b2b9b53b973d93a99a43edaf8834eed216056` |
-| 20261202 | 历史版本「按最新流程重建：Google App only \| 统一「互传」Flutter 自研界面 \| 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-2；未单独实测」 | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/GauguinOta/releases/tag/ota-20261202) | `cefbfae6b04a2bfd241e750103f62b5f0aa3a1e1e90761c0a85147f0c4fc8a4a` |
+| 20261216 | 最新「Google App only \| 无内置 Gemini \| 系统内置「互传」统一组件：互传联盟 + 谷歌互传融合，Flutter 自研界面与设置，单分享入口/单磁贴自动选协议 \| 无应用内更新 \| 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-16」 | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/Gauguin-OTA/releases/tag/ota-20261216) | `fab02c1dabd27b141ff973b222612cb727a0f39ce28949b7b8241a1a2b4d6d1c` |
+| 20261209 | 历史版本「按最新流程重建：Google App only \| 统一「互传」Flutter 自研界面 \| 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-9；未单独实测」 | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/Gauguin-OTA/releases/tag/ota-20261209) | `f17df1153ede37cc0d247717416b2b9b53b973d93a99a43edaf8834eed216056` |
+| 20261202 | 历史版本「按最新流程重建：Google App only \| 统一「互传」Flutter 自研界面 \| 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-2；未单独实测」 | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/Gauguin-OTA/releases/tag/ota-20261202) | `cefbfae6b04a2bfd241e750103f62b5f0aa3a1e1e90761c0a85147f0c4fc8a4a` |
 - **保留策略**：和官方 LineageOS 下载站一致，仅保留最近 **3** 个 `ota-YYYYMMDD` 构建，更老的 Release 与 tag 自动清理。
 - 每个 Release 提供完整官方结构资产及 `.sha256sum`「共 14 个文件」：
   - `lineage-24.0-<日期>-nightly-gauguin-signed.zip`「OTA 整包」
