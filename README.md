@@ -2,16 +2,16 @@
 
 小米 gauguin「Redmi Note 9 Pro 5G | Mi 10i 5G」的 LineageOS 24.0 系统包。
 
-**20261216 已实测**「基础改造与 OTA 流程」：系统内更新「Updater」OTA 安装正常，ViPER4Android 驱动识别正常「已替换原版 AudioFX」。本次「互传」Flutter 自研界面与设置已真机首验并完成返工修复「Monet 动态取色明暗刻度方向修正、更多设置仅保留可改项」，最新 `20261220.05` 待真机复验。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装、把原生音乐应用 Twelve 换成了自研 Flutter 播放器「最新稳定版 2026.12.19」、把互传改为系统内置组件、**移除内置 Gemini「改由用户作为普通应用自行安装，只内置 Google App」**，并加入 Google App 默认助手 overlay 与录音/通知权限预授。**系统内置「互传」把互传联盟「CatShare」与谷歌互传「Quick Share | Bada」两套协议源码融合为唯一系统组件** `/priv-app/Huchuan/Huchuan.apk`，主界面与设置页改为本项目用 Flutter 自研实现，采用 Material 3 + 系统 Monet 壁纸动态取色「Android 12+ 读取系统动态调色板，无渐变扁平品牌图标」，参考小米 | OPPO | vivo | 三星互传提供可见性时长、保持屏幕常亮、传输详情等设置项「设备名称只在主界面展示系统名称，不再提供不可改的只读设置行」，并按 LineageOS 内置应用方式加入电池优化白名单与完整运行时权限预授；系统分享面板只保留一个「通过互传发送」入口，附近设备列表自动识别并合并两套协议、同名设备优先谷歌互传；唯一 QS 磁贴「互传」一个开关同时启停两套接收端；彻底移除无意义的应用内「检查更新」「系统自签 priv-app 随 OTA 更新，签名不同也无法自更新」，互传与自研音乐统一使用同一把发布自签密钥「`CN=Rinagi`，APK v2 签名」，界面中不再出现 Quick Share | Bada 名称，应用内部包名也改为 `org.lineageos.huchuan`「不再保留旧的 `dev.bluehouse.bada`」；新增**原生内置第三方通知小图标修复**「移植 Notification Icon Fix 算法到 system_server 的 `services.jar`，不内置 root | LSPosed | Xposed」；系统显示的构建日期保持 LineageOS 原包日期「2026-12-16」。历史版本 20261209、20261202 也已按同一最新流程重建并更新 Release「未单独实测」。
+**20261216 已实测**「基础改造与 OTA 流程」：系统内更新「Updater」OTA 安装正常，ViPER4Android 驱动识别正常「已替换原版 AudioFX」。「互传」Flutter 自研界面与设置已真机首验并完成返工修复「Monet 动态取色明暗刻度方向修正、更多设置仅保留可改项，互传版本 `20261220.05`」；「原生通知小图标修复」已按真机首验返工修复「移除灰度门槛、内切圆透明底判定、圆形/圆角整底背景提取与 minorityClear 退化保护、钩子参数 pkg 修正、每包首次 logcat 取证日志」，最新返工版待真机复验。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装、把原生音乐应用 Twelve 换成了自研 Flutter 播放器「最新稳定版 2026.12.19」、把互传改为系统内置组件、**移除内置 Gemini「改由用户作为普通应用自行安装，只内置 Google App」**，并加入 Google App 默认助手 overlay 与录音/通知权限预授。**系统内置「互传」把互传联盟「CatShare」与谷歌互传「Quick Share | Bada」两套协议源码融合为唯一系统组件** `/priv-app/Huchuan/Huchuan.apk`，主界面与设置页改为本项目用 Flutter 自研实现，采用 Material 3 + 系统 Monet 壁纸动态取色「Android 12+ 读取系统动态调色板，无渐变扁平品牌图标」，参考小米 | OPPO | vivo | 三星互传提供可见性时长、保持屏幕常亮、传输详情等设置项「设备名称只在主界面展示系统名称，不再提供不可改的只读设置行」，并按 LineageOS 内置应用方式加入电池优化白名单与完整运行时权限预授；系统分享面板只保留一个「通过互传发送」入口，附近设备列表自动识别并合并两套协议、同名设备优先谷歌互传；唯一 QS 磁贴「互传」一个开关同时启停两套接收端；彻底移除无意义的应用内「检查更新」「系统自签 priv-app 随 OTA 更新，签名不同也无法自更新」，互传与自研音乐统一使用同一把发布自签密钥「`CN=Rinagi`，APK v2 签名」，界面中不再出现 Quick Share | Bada 名称，应用内部包名也改为 `org.lineageos.huchuan`「不再保留旧的 `dev.bluehouse.bada`」；新增**原生内置第三方通知小图标修复**「移植 Notification Icon Fix 算法到 system_server 的 `services.jar`，不内置 root | LSPosed | Xposed」；系统显示的构建日期保持 LineageOS 原包日期「2026-12-16」。历史版本 20261209、20261202 也已按同一最新流程重建并更新 Release「未单独实测」。
 
 ## 当前版本「20261216」
 
 - **底包**：官方 LineageOS 24.0 `20261216`「`lineage-24.0-20261216-nightly-gauguin-signed.zip`，security patch 2026-12-01，SDK 37」
 - **官方上游 microG**：GmsCore 0.3.18.252432「`com.google.android.gms`」、FakeStore 0.3.18.40226「`com.android.vending`」、GsfProxy v0.1.0「`com.google.android.gsf`」，以及对应 privapp 权限、default-permissions、sysconfig XML
 - **当前整包**：`lineage-24.0-20261216-nightly-gauguin-signed.zip`
-  - 大小：`1945470911` 字节
-  - sha256：`d2f1fee827f9612782cff3bad4b12f0ed17c13e9fcf1795202f4764693253346`
-- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-21 再次重建并更新同一 `ota-20261216` Release：「互传」Flutter 界面返工修复「Monet 明暗刻度方向取反导致界面发白、更多设置移除不可改的只读项」，互传版本递增至 `20261220.05`，并保留此前已合入的统一互传组件与自签 OTA 流程：
+  - 大小：`1945467995` 字节
+  - sha256：`5e4a856d38a0e62cbf8b8f2318aaf072ca3c3e192d300fc02d8f4fc2677ae644`
+- **同版本修订说明**：20261216 官方底包未变；本项目在 2026-12-21 再次重建并更新同一 `ota-20261216` Release：「原生通知小图标修复」按总监工真机首验返工「移除灰度入口门禁，彩色不透明整底图标纳入处理；透明底判定改内切圆多点采样 + 覆盖度；圆形/圆角整底背景提取；`minorityClear` 退化保护；钩子改传 `pkg`；每包首次输出 `NotifyIconFix: pkg=… type=… path=…` 日志」，并保留上一轮「互传」Flutter 界面返工修复「Monet 明暗刻度方向、更多设置仅保留可改项，互传版本 `20261220.05`」与统一互传组件、自签 OTA 流程：
   - 内置 **「互传」统一系统组件「互传联盟 + 谷歌互传源码融合，Flutter 自研界面」**：
     - 仅一个系统组件：`org.lineageos.huchuan`「`/priv-app/Huchuan/Huchuan.apk`，约 31 MB，版本 `20261220.05` | versionCode `2026122005`，统一自签证书 `CN=Rinagi`「与自研音乐共用同一把发布密钥」，Bada `fdroid` 变体协议与系统服务 + 内嵌 CatShare 协议库 `:catshare` + Flutter 3.50.2 自研 UI AAR，仅 android-arm64，无桌面图标」，**不再有独立 CatShare APK 与桥接 Activity，也不再包含 Quick Share | Bada 旧界面与网页设置页**
     - **Flutter 自研主界面与设置**「长按 QS 磁贴「互传」或点击接收通知进入」：顶部品牌「互传」、当前设备名与协议标签「互传联盟 | 谷歌互传」、接收状态卡；「发送文件」「发送文件夹」两个发送按钮；接收总开关；可见性选择「始终可见 | 10 分钟」「10 分钟倒计时到点自动关闭接收并停止两套接收端」；更多设置「传输时保持屏幕常亮；显示传输详情」两个开关「不再显示不可改的设备名称、保存位置只读行」；修复 Material 3 + Monet 动态取色把 Android 调色板档位 0..1000 当作 Material tone 使用的方向错误「此前 onSurface/surface 对比度仅 1.24:1、整页发白；修复后 16.33:1、onPrimary/primary 6.49:1」；不再出现需要用户手动处理的权限/电池优化/全屏通知设置区；页脚只保留版本号与「兼容互传联盟与谷歌互传，随系统更新」
@@ -23,7 +23,7 @@
     - **统一品牌标识与通知**：Flutter UI LOGO、桌面/应用图标「Android 13+ 支持单色主题图标，Android 12+ 背景随壁纸动态取色」、QS 磁贴图标与所有通知小图标统一为同一个「互传」双箭头标志；接收/确认/进度通知不再使用系统下载箭头图标，通知渠道名本地化为中文
     - **移除应用内更新**：删除 `CheckForUpdatesActivity`、更新检查/下载/通知代码与 WorkManager 依赖；系统组件随 OTA 一起升级，界面不再出现「检查更新」
     - 验证状态：该 Flutter 界面与统一宿主已通过编译、静态检查与 Flutter widget 测试「360×800 无溢出 + 真机 framework-res 调色板对比度回归：light onSurface/surface 16.33:1、onPrimary/primary 6.49:1；dark 14.74:1 / 7.69:1」；真机首验发现的 Monet 取色发白与更多设置只读项问题已在 `20261220.05` 返工修复，待真机复验并补截图
-  - **原生内置通知小图标修复「无 root | LSPosed | Xposed，尚未真机验证」**：在 `ota_builder.py` 构建时从官方底包解出 `/system/framework/services.jar`，将 Notification Icon Fix 的第三方通知小图标处理算法原生注入 `NotificationManagerService` 的通知入队流程「`classes2.dex` 内新增 `org.lineageos.notifyiconfix.NotifyIconFix`」：识别灰度小图标 → 透明边/对称裁剪 → 前景提取与 Otsu 二值化 → 转灰度 → 透明边裁剪，低分辨率或带横幅/角标时回退应用图标「优先 Android 13+ 单色图标层」→ 写回 `smallIcon` 与 `notification.color` 并打上已处理标记；全部逻辑 try/catch 异常隔离，不修改 SystemUI.apk；替换后同步删除 `/system/framework/oat/arm64/services.{odex,vdex,art}` 旧编译缓存
+  - **原生内置通知小图标修复「无 root | LSPosed | Xposed，2026-12-21 返工版待真机复验」**：在 `ota_builder.py` 构建时从官方底包解出 `/system/framework/services.jar`，将 Notification Icon Fix 的第三方通知小图标处理算法原生注入 `NotificationManagerService` 的通知入队流程「`classes2.dex` 内新增 `org.lineageos.notifyiconfix.NotifyIconFix`」：不再按灰度/彩色过滤「彩色不透明整底位图同样处理」→ 内切圆透明底采样与覆盖度判定 → 背景/前景分离「透明底字形走非透明 mask，圆形/圆角整底以边框或内环主色作背景代表色」→ 前景提取与 Otsu 二值化 → 转灰度 → 透明边裁剪，`minorityClear` 仅在 Otsu 双峰、少数侧占比 3%–30%、非大色块且非透明底/整盘覆盖时启用；低分辨率或带横幅/角标时回退应用图标「优先 Android 13+ 单色图标层」→ 写回 `smallIcon` 与 `notification.color` 并打上已处理标记；钩子按 `NotificationManagerService.enqueueNotificationInternal` 传 `pkg`（p1，不再误传 `opPkg` p2）；每包首次处理输出 `NotifyIconFix: pkg=… type=… path=gateSkip|transparentBg|processed` logcat 日志；全部逻辑 try/catch 异常隔离，不修改 SystemUI.apk；替换后同步删除 `/system/framework/oat/arm64/services.{odex,vdex,art}` 旧编译缓存
   - **不内置 Gemini APK**：只内置 Google App「Velvet」及其 NGA/Pixel 支持文件；Gemini 改为用户软件，用户可自行安装 `com.google.android.apps.bard`
   - 新增 Google App 开机热词修复：product `/etc/default-permissions/default-permissions-google.xml` 预授 `RECORD_AUDIO` | `POST_NOTIFICATIONS`，`/overlay/AssistantFrameworkOverlay.apk` 将 `config_defaultAssistant` 设为 `com.google.android.googlequicksearchbox`「用于修复重启后需手动打开 Gemini 才能语音唤醒；该修复待实测」
   - 沿用上一条同版本修订：音乐播放器替换为 GitHub 稳定 Release `v2026.12.19` 正式签名 arm64 APK「`com.rinagi.music`，未使用预发布版本」；系统「关于手机」显示的构建日期保持 LineageOS 原包日期 `Wed Dec 16 05:02:54 UTC 2026`，内部 `ro.build.date.utc` 与 `ota.json` 时间戳递增以支持同版本修订 OTA 检测
@@ -72,8 +72,9 @@
    - **整包内置改造版 recovery**：包根目录 `recovery.img` 与 vendor `/etc/recovery.img` 均为改造版并补齐 AVB footer「修复点击安装后黑屏进 fastboot」，同步 `/vendor/bin/install-recovery.sh` 的 recovery 分区 SHA1；即使开启「更新恢复模式」也不会刷回官方 Recovery
 
 8. **通知小图标修复「原生内置，无 root | LSPosed | Xposed」**
-   - 移植 [howard20181/NotificationIconFix](https://github.com/Xposed-Modules-Repo/io.github.howard20181.notificationiconfix) 的第三方通知小图标处理算法为 `org.lineageos.notifyiconfix.NotifyIconFix`，原生注入 `/system/framework/services.jar` 的 `NotificationManagerService.enqueueNotificationInternal` 入口「只改 `classes2.dex`，其余 dex 与 jar 条目保持不变」
-   - 仅处理非 `android` 包的灰度风格通知小图标：透明/对称裁剪、圆形遮罩、背景/前景分离、Otsu 二值化、前景转灰度并在超过 42% 时执行少数像素清理、透明边裁剪；低分辨率「少于 2304 像素²」或检测到横幅/角标时回退应用图标「优先 Android 13+ 单色图标层」，并按提取的主题色补全 `notification.color`
+   - 移植 [howard20181/NotificationIconFix](https://github.com/Xposed-Modules-Repo/io.github.howard20181.notificationiconfix) 的第三方通知小图标处理算法为 `org.lineageos.notifyiconfix.NotifyIconFix`，原生注入 `/system/framework/services.jar` 的 `NotificationManagerService.enqueueNotificationInternal` 入口「只改 `classes2.dex`，其余 dex 与 jar 条目保持不变；钩子传 `pkg`（p1，非 `opPkg` p2）」
+   - 处理全部非 `android` 包第三方通知小图标「不再按灰度/彩色过滤」：内切圆透明底采样、背景/前景分离、圆形/圆角整底内环主色背景提取、Otsu 二值化、前景转灰度并在受控条件「非透明底、非整盘覆盖、Otsu 双峰且少数侧 3%–30%、非大色块」下执行少数像素清理、透明边裁剪；低分辨率「少于 2304 像素²」或检测到横幅/角标时回退应用图标「优先 Android 13+ 单色图标层」，并按提取的主题色补全 `notification.color`
+   - 2026-12-21 返工修复：`isTransparentBackground()` 不再用外接矩形四边「圆形图标只有切点不透明」而改内切圆外环 16 点 + 内环 8 点 + 圆心采样并检查内切圆不透明覆盖 <80%；稀疏边框不再误判 `uniformBorder`；`minorityClear` 增加 Otsu 双峰 η≥0.60、少数侧占比、边界环与 32×32 连通块守卫，透明底分支和整盘覆盖 >70% 内切圆时直接跳过；每包首次处理输出 `NotifyIconFix: pkg=… type=… path=gateSkip|transparentBg|processed` 日志方便 `logcat -s NotifyIconFix` 取证；真机复验待补风车 App 与至少 2 个第三方通知的修复前后状态栏对比截图
    - 已处理通知在 extras 写 `org.lineageos.notifyiconfix.done=true` 防止重复处理，结果按「应用包名 + 用户 + 渠道 + 图标」做内存缓存「上限 128 项」；整个入口及算法用 try/catch(Throwable) 隔离，出错时保留原通知图标不影响系统
    - 构建时由 `assets/notifyiconfix/patcher.jar` + `helper-smali` 现场反汇编并重新汇编官方 `classes2.dex`「自动校验 `dex\n039` 版本、类标记与 jar 结构」，随后删除旧的 `services.odex` | `services.vdex` | `services.art`，让 ART 重新校验/编译新 dex；不修改 SystemUI.apk，不依赖 root | LSPosed | Xposed，也不内置任何 Xposed 模块
 
@@ -83,7 +84,7 @@
 
 | 构建 | 状态 | 整包文件名 | Release | 整包 sha256 |
 | --- | --- | --- | --- | --- |
-| 20261216 | 最新「Google App only \| 无内置 Gemini \| 系统内置「互传」统一组件：互传联盟 + 谷歌互传融合，Flutter 自研界面与设置，单分享入口/单磁贴自动选协议 \| 无应用内更新 \| 稳定版音乐 2026.12.19 \| Monet 动态取色+无渐变「20261220.05 修复明暗刻度方向」+统一品牌图标+系统省电白名单与完整文件权限预授；显示构建日期保持官方 2026-12-16」 | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/Gauguin-OTA/releases/tag/ota-20261216) | `d2f1fee827f9612782cff3bad4b12f0ed17c13e9fcf1795202f4764693253346` |
+| 20261216 | 最新「Google App only \| 无内置 Gemini \| 系统内置「互传」统一组件：互传联盟 + 谷歌互传融合，Flutter 自研界面与设置，单分享入口/单磁贴自动选协议 \| 无应用内更新 \| 稳定版音乐 2026.12.19 \| Monet 动态取色+无渐变「20261220.05 修复明暗刻度方向」+统一品牌图标+系统省电白名单与完整文件权限预授 \| 原生通知小图标修复 2026-12-21 返工「移除灰度门槛、内切圆透明底、整底背景提取、minorityClear 退化保护、钩子 pkg、取证日志」待真机复验；显示构建日期保持官方 2026-12-16」 | `lineage-24.0-20261216-nightly-gauguin-signed.zip` | [ota-20261216](https://github.com/ciaotanjiajun/Gauguin-OTA/releases/tag/ota-20261216) | `5e4a856d38a0e62cbf8b8f2318aaf072ca3c3e192d300fc02d8f4fc2677ae644` |
 | 20261209 | 历史版本「按最新流程重建：Google App only \| 统一「互传」Flutter 自研界面 \| 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-9；未单独实测」 | `lineage-24.0-20261209-nightly-gauguin-signed.zip` | [ota-20261209](https://github.com/ciaotanjiajun/Gauguin-OTA/releases/tag/ota-20261209) | `f17df1153ede37cc0d247717416b2b9b53b973d93a99a43edaf8834eed216056` |
 | 20261202 | 历史版本「按最新流程重建：Google App only \| 统一「互传」Flutter 自研界面 \| 稳定版音乐 2026.12.19；显示构建日期保持官方 2026-12-2；未单独实测」 | `lineage-24.0-20261202-nightly-gauguin-signed.zip` | [ota-20261202](https://github.com/ciaotanjiajun/Gauguin-OTA/releases/tag/ota-20261202) | `cefbfae6b04a2bfd241e750103f62b5f0aa3a1e1e90761c0a85147f0c4fc8a4a` |
 - **保留策略**：和官方 LineageOS 下载站一致，仅保留最近 **3** 个 `ota-YYYYMMDD` 构建，更老的 Release 与 tag 自动清理。
@@ -138,7 +139,7 @@ adb sideload lineage-24.0-20261216-nightly-gauguin-signed.zip
 - [likelikeslike/ViPER4Android](https://github.com/likelikeslike/ViPER4Android) | 使用 ViPER4Android 2.1.2 APK 作为内置音效应用
 - [likelikeslike/ViPERFX_RE](https://github.com/likelikeslike/ViPERFX_RE) | 使用 v2.1.2 Legacy 驱动 `libv4a_re.so`「32/64 位」写入 vendor `soundfx` 并配置 `audio_effects.xml`
 - [ciaotanjiajun/Music](https://github.com/ciaotanjiajun/Music) | 使用自研 Flutter + Rust 音乐播放器 `v2026.12.19` 正式版 arm64 APK
-- [howard20181/NotificationIconFix](https://github.com/Xposed-Modules-Repo/io.github.howard20181.notificationiconfix) | 使用其第三方通知小图标修复算法「灰度识别、裁剪、前景提取、二值化与强调色提取」原生移植到系统 `services.jar` 的 `NotificationManagerService`，未打包其 Xposed/LSPosed 模块
+- [howard20181/NotificationIconFix](https://github.com/Xposed-Modules-Repo/io.github.howard20181.notificationiconfix) | 使用其第三方通知小图标修复算法「透明底与整底背景提取、前景提取、二值化与强调色提取」原生移植到系统 `services.jar` 的 `NotificationManagerService`，未打包其 Xposed/LSPosed 模块
 
 ## 备注
 
