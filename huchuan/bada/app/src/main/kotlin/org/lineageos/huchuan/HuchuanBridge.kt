@@ -54,6 +54,14 @@ internal class HuchuanBridge(private val activity: MainActivity) : MethodChannel
             "pickFiles" -> activity.pickFiles(result)
             "pickFolder" -> activity.pickFolder(result)
             "requestPermissions" -> activity.requestMissingPermissions(result)
+            "openWifiSettings" -> {
+                activity.openWifiSettings()
+                result.success(true)
+            }
+            "openBluetoothSettings" -> {
+                activity.openBluetoothSettings()
+                result.success(true)
+            }
             "openBatterySettings" -> {
                 activity.openBatterySettings()
                 result.success(true)
@@ -102,6 +110,8 @@ internal class HuchuanBridge(private val activity: MainActivity) : MethodChannel
             PermissionRequirements.requirementsFor().any { requirement ->
                 !requirement.optional && requirement.permission in missing
             }
+        val nearbyPermissionsMissing =
+            missing.any { it != android.Manifest.permission.POST_NOTIFICATIONS }
         val mode = ReceiverVisibilityController.getMode(activity)
         return mapOf(
             "deviceName" to AdvertisedDeviceNames.resolve(activity),
@@ -115,7 +125,10 @@ internal class HuchuanBridge(private val activity: MainActivity) : MethodChannel
             "keepScreenOn" to KeepScreenOnPreferences.from(activity).isKeepScreenOnDuringTransfersEnabled(),
             "transferDetails" to TransferExpertViewPreferences.from(activity).isExpertViewEnabled(),
             "missingPermissions" to missing.size,
+            "nearbyPermissionsMissing" to nearbyPermissionsMissing,
             "mandatoryPermissionsMissing" to mandatoryMissing,
+            "bluetoothEnabled" to activity.bluetoothEnabled(),
+            "wifiEnabled" to activity.wifiEnabled(),
             "notificationsGranted" to (
                 ContextCompat.checkSelfPermission(
                     activity,

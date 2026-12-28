@@ -80,7 +80,12 @@ stat = (RES / "drawable/ic_stat_huchuan.xml").read_text()
 qs = (RES / "drawable/ic_qs_huchuan.xml").read_text()
 check("adaptive foreground 108dp", 'android:width="108dp"' in fg and 'android:height="108dp"' in fg)
 check("adaptive foreground glyph color", 'android:fillColor="#625B71"' in fg)
-check("adaptive foreground scale yields 50% of 72dp", '0.0725806452' in fg)
+scale_match = re.search(r'android:scaleX="([0-9.]+)"', fg)
+check(
+    "adaptive foreground scale yields 50% of 72dp",
+    scale_match is not None and abs(float(scale_match.group(1)) * 20.0 - 36.0) < 0.2,
+    scale_match.group(1) if scale_match else "missing",
+)
 check("monochrome white glyph", 'android:fillColor="#FFFFFFFF"' in mono)
 check("notification and QS 24dp white", 'android:width="24dp"' in stat and 'android:width="24dp"' in qs and '#FFFFFFFF' in stat and '#FFFFFFFF' in qs)
 for bucket in ["v26", "v31", "v33"]:

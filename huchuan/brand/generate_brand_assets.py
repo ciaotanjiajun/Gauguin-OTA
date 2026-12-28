@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Generate all Huchuan brand and Android icon resources from one geometric master.
 
-The glyph is a custom 180-degree rotational double-arrow symbol (never a
-Material Icons swap_horiz path). Because the two arrows are exact rotations
-of each other around the glyph centre, their coloured-area centroid is
-optically centred by construction.
+The glyph uses the Material Icons Round wifi_tethering symbol chosen for Huchuan.
+All raster and vector outputs are derived from the same official SVG path and
+optically centred to 50% of the master canvas.
 """
 from __future__ import annotations
 
 import json
 import math
-import shutil
+import subprocess
+import tempfile
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -27,20 +28,48 @@ WHITE = "#FFFFFF"
 CORNER_PERCENT = 22.65
 CORNER_RADIUS = MASTER_SIZE * CORNER_PERCENT / 100.0
 
-# Glyph local canvas 512x316, symmetric pivot (256,158).
-GLYPH_CANVAS = (512, 316)
-PIVOT = (256.0, 158.0)
-GLYPH_WIDTH = 496.0
-GLYPH_HEIGHT = 304.0
+# Official Material Icons Round wifi_tethering path, 24x24 viewBox.
+GLYPH_VIEWBOX = 24.0
+GLYPH_PATH = "M12 11c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm6 2c0-3.56-3.11-6.4-6.75-5.95-2.62.32-4.78 2.41-5.18 5.02-.33 2.15.49 4.11 1.93 5.4.48.43 1.23.33 1.56-.23l.01-.01c.24-.42.14-.93-.22-1.26-1.03-.93-1.59-2.37-1.22-3.94.33-1.42 1.48-2.57 2.9-2.91C13.65 8.49 16 10.47 16 13c0 1.18-.52 2.23-1.33 2.96-.36.32-.47.84-.23 1.26l.01.01c.31.53 1.03.69 1.5.28C17.2 16.41 18 14.8 18 13zm-7.17-9.93c-4.62.52-8.35 4.33-8.78 8.96-.35 3.7 1.32 7.02 4.02 9.01.48.35 1.16.2 1.46-.31.25-.43.14-.99-.26-1.29-2.28-1.69-3.65-4.55-3.16-7.7.54-3.5 3.46-6.29 6.98-6.68C15.91 4.51 20 8.28 20 13c0 2.65-1.29 4.98-3.27 6.44-.4.3-.51.85-.26 1.29.3.52.98.66 1.46.31C20.4 19.22 22 16.3 22 13c0-5.91-5.13-10.62-11.17-9.93z"
 
-# Local-space arrows. Top points right, bottom is its 180-degree rotation.
-TOP_ARROW = [(24, 45), (356, 45), (356, 6), (504, 76), (356, 146), (356, 107), (24, 107)]
-BOTTOM_ARROW = [(488, 271), (156, 271), (156, 310), (8, 240), (156, 170), (156, 209), (488, 209)]
 
-# Centered path coordinates (origin at the glyph pivot) used by Android vectors
-# and the Flutter CustomPainter.
-CENTERED_TOP = [(x - 256, y - 158) for x, y in TOP_ARROW]
-CENTERED_BOTTOM = [(x - 256, y - 158) for x, y in BOTTOM_ARROW]
+@lru_cache(maxsize=1)
+def glyph_assets() -> tuple[Image.Image, tuple[int, int, int, int], tuple[float, float, float, float], tuple[float, float]]:
+    """Rasterize the canonical SVG path once and return its alpha mask, bbox and visual center."""
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">'
+        f'<path d="{GLYPH_PATH}" fill="#FFFFFF"/></svg>'
+    )
+    with tempfile.TemporaryDirectory() as tmp:
+        svg_path = Path(tmp) / "glyph.svg"
+        png_path = Path(tmp) / "glyph.png"
+        svg_path.write_text(svg, encoding="utf-8")
+        subprocess.run(
+            [
+                "convert",
+                "-background",
+                "none",
+                "-density",
+                "4096",
+                str(svg_path),
+                "-resize",
+                f"{MASTER_SIZE}x{MASTER_SIZE}",
+                str(png_path),
+            ],
+            check=True,
+            capture_output=True,
+        )
+        full = Image.open(png_path).convert("RGBA").getchannel("A")
+    bbox = full.getbbox()
+    assert bbox is not None
+    cropped = full.crop(bbox)
+    units = tuple(value / MASTER_SIZE * GLYPH_VIEWBOX for value in bbox)
+    alpha = np.asarray(cropped).astype(np.float64) / 255.0
+    ys, xs = np.mgrid[0:alpha.shape[0], 0:alpha.shape[1]]
+    mass = alpha.sum()
+    center_x = (bbox[0] + float((alpha * xs).sum() / mass) + 0.5) / MASTER_SIZE * GLYPH_VIEWBOX
+    center_y = (bbox[1] + float((alpha * ys).sum() / mass) + 0.5) / MASTER_SIZE * GLYPH_VIEWBOX
+    return cropped, bbox, units, (center_x, center_y)
 
 
 def hex_rgb(value: str) -> tuple[int, int, int]:
@@ -56,17 +85,25 @@ def polygon_path(points: list[tuple[float, float]]) -> str:
     return " ".join(parts)
 
 
-def draw_glyph_layer(size: int, scale: float, center: tuple[float, float], color: str, ss: int = 4) -> Image.Image:
-    """Render the two arrows with supersampling; alpha is the glyph coverage."""
-    hi = size * ss
-    layer = Image.new("RGBA", (hi, hi), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
+def draw_glyph_layer(size: int, glyph_width: float, center: tuple[float, float], color: str, ss: int = 4) -> Image.Image:
+    """Render the wifi_tethering glyph at the requested longest-side width, optically centred."""
+    mask, _, _, _ = glyph_assets()
+    target_w = max(1, int(round(glyph_width)))
+    target_h = max(1, int(round(glyph_width * mask.height / mask.width)))
+    resized = mask.resize((target_w, target_h), Image.Resampling.LANCZOS)
+    alpha = np.asarray(resized).astype(np.float64) / 255.0
+    ys, xs = np.mgrid[0:alpha.shape[0], 0:alpha.shape[1]]
+    mass = alpha.sum()
+    center_x = float((alpha * xs).sum() / mass) + 0.5
+    center_y = float((alpha * ys).sum() / mass) + 0.5
     rgb = hex_rgb(color)
-    fill = (*rgb, 255)
-    for pts in (CENTERED_TOP, CENTERED_BOTTOM):
-        scaled = [((cx * scale + center[0]) * ss, (cy * scale + center[1]) * ss) for cx, cy in pts]
-        draw.polygon(scaled, fill=fill)
-    return layer.resize((size, size), Image.Resampling.LANCZOS)
+    solid = Image.new("RGBA", (target_w, target_h), (*rgb, 255))
+    solid.putalpha(resized)
+    layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    x = int(round(center[0] - center_x))
+    y = int(round(center[1] - center_y))
+    layer.alpha_composite(solid, (x, y))
+    return layer
 
 
 def rounded_mask(size: int, radius: float, ss: int = 4) -> Image.Image:
@@ -94,23 +131,21 @@ def make_master(size: int = MASTER_SIZE, rounded: bool = True, glyph_color: str 
             mask = rounded_mask(size, CORNER_RADIUS * size / MASTER_SIZE)
             bg.putalpha(mask)
         canvas = bg
-    glyph_scale = (size * 0.50) / GLYPH_WIDTH
-    layer = draw_glyph_layer(size, glyph_scale, (size / 2.0, size / 2.0), glyph_color)
+    layer = draw_glyph_layer(size, size * 0.50, (size / 2.0, size / 2.0), glyph_color)
     canvas.alpha_composite(layer)
     return canvas
 
 
 def write_svgs() -> None:
-    top = polygon_path(TOP_ARROW)
-    bottom = polygon_path(BOTTOM_ARROW)
-    scale = 512.0 / GLYPH_WIDTH
+    _, _, units, (cx, cy) = glyph_assets()
+    x0, y0, x1, y1 = units
+    glyph_scale = 512.0 / max(x1 - x0, y1 - y0)
     master_svg = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <title>互传 Huchuan 品牌母版</title>
   <rect width="1024" height="1024" rx="{CORNER_RADIUS:.3f}" ry="{CORNER_RADIUS:.3f}" fill="{BG}"/>
-  <g fill="{FG}" transform="translate(512 512) scale({scale:.10f}) translate(-256 -158)">
-    <path d="{top}"/>
-    <path d="{bottom}"/>
+  <g fill="{FG}" transform="translate(512 512) scale({glyph_scale:.10f}) translate({-cx:.10f} {-cy:.10f})">
+    <path d="{GLYPH_PATH}"/>
   </g>
 </svg>
 '''
@@ -119,11 +154,10 @@ def write_svgs() -> None:
         f'<rect width="1024" height="1024" fill="{BG}"/>',
     ).replace("<title>互传 Huchuan 品牌母版</title>", "<title>互传 Huchuan maskable 方图</title>")
     glyph_svg = f'''<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="316" viewBox="0 0 512 316">
-  <title>互传 Huchuan 双箭头字形</title>
-  <g fill="{FG}">
-    <path d="{top}"/>
-    <path d="{bottom}"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>互传 Huchuan wifi_tethering 字形</title>
+  <g fill="{FG}" transform="translate(256 256) scale({glyph_scale / 2.0:.10f}) translate({-cx:.10f} {-cy:.10f})">
+    <path d="{GLYPH_PATH}"/>
   </g>
 </svg>
 '''
@@ -133,10 +167,11 @@ def write_svgs() -> None:
 
 
 def vector_xml(size: int, glyph_color: str, glyph_width: float) -> str:
-    scale = glyph_width / GLYPH_WIDTH
-    center = size / 2.0
-    top = polygon_path(CENTERED_TOP)
-    bottom = polygon_path(CENTERED_BOTTOM)
+    _, _, units, (cx, cy) = glyph_assets()
+    x0, y0, x1, y1 = units
+    scale = glyph_width / max(x1 - x0, y1 - y0)
+    tx = size / 2.0 - scale * cx
+    ty = size / 2.0 - scale * cy
     return f'''<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="{size}dp"
@@ -144,16 +179,13 @@ def vector_xml(size: int, glyph_color: str, glyph_width: float) -> str:
     android:viewportWidth="{size}"
     android:viewportHeight="{size}">
     <group
-        android:translateX="{center:g}"
-        android:translateY="{center:g}"
+        android:translateX="{tx:.10f}"
+        android:translateY="{ty:.10f}"
         android:scaleX="{scale:.10f}"
         android:scaleY="{scale:.10f}">
         <path
             android:fillColor="{glyph_color}"
-            android:pathData="{top}" />
-        <path
-            android:fillColor="{glyph_color}"
-            android:pathData="{bottom}" />
+            android:pathData="{GLYPH_PATH}" />
     </group>
 </vector>
 '''
@@ -254,7 +286,7 @@ def build_previews() -> None:
     # Android 13 monochrome layer preview.
     mono = draw_glyph_layer(
         MASTER_SIZE,
-        0.50 * MASTER_SIZE / GLYPH_WIDTH,
+        MASTER_SIZE * 0.50,
         (MASTER_SIZE / 2.0, MASTER_SIZE / 2.0),
         "#FFFFFFFF",
     )
@@ -264,7 +296,7 @@ def build_previews() -> None:
     save_preview(mono_bg, "android13-monochrome-preview.png")
 
     # Notification icon: actual 24x24 PNG plus enlarged inspection sheet.
-    notif = draw_glyph_layer(24, 20.0 / GLYPH_WIDTH, (12, 12), "#FFFFFFFF")
+    notif = draw_glyph_layer(24, 20.0, (12, 12), "#FFFFFFFF")
     notif.save(ROOT / "derived/ic_stat_huchuan-24.png")
     notif_bg = Image.new("RGBA", (24, 24), (0x1B, 0x1B, 0x1F, 255))
     notif_bg.alpha_composite(notif)
@@ -274,7 +306,7 @@ def build_previews() -> None:
     qs = Image.new("RGBA", (108, 108), (0x4F, 0x37, 0x86, 255))
     d = ImageDraw.Draw(qs)
     d.rounded_rectangle((0, 0, 107, 107), radius=28, fill=(0x67, 0x5A, 0x79, 255))
-    glyph = draw_glyph_layer(108, 20.0 / GLYPH_WIDTH * 2.0, (54, 54), "#FFFFFFFF")
+    glyph = draw_glyph_layer(108, 40.0, (54, 54), "#FFFFFFFF")
     qs.alpha_composite(glyph)
     save_preview(qs, "qs-tile-108.png")
 
@@ -283,7 +315,7 @@ def build_previews() -> None:
     bg_layer = Image.new("RGBA", (176, 176), (*hex_rgb(BG), 255))
     bg_layer.putalpha(rounded_mask(176, 176 * CORNER_PERCENT / 100.0))
     brand.alpha_composite(bg_layer)
-    brand.alpha_composite(draw_glyph_layer(176, 88.0 / GLYPH_WIDTH, (88, 88), FG))
+    brand.alpha_composite(draw_glyph_layer(176, 88.0, (88, 88), FG))
     save_preview(brand, "brandmark-44dp-4x.png")
 
     # Contact sheet for quick human inspection.
@@ -297,7 +329,7 @@ def build_previews() -> None:
 def compute_metrics() -> dict:
     mask = draw_glyph_layer(
         MASTER_SIZE,
-        0.50 * MASTER_SIZE / GLYPH_WIDTH,
+        MASTER_SIZE * 0.50,
         (MASTER_SIZE / 2.0, MASTER_SIZE / 2.0),
         WHITE,
     )
@@ -349,7 +381,7 @@ def main() -> None:
 
     master = make_master(MASTER_SIZE, rounded=True)
     maskable = make_master(MASTER_SIZE, rounded=False)
-    glyph = draw_glyph_layer(MASTER_SIZE, 0.50 * MASTER_SIZE / GLYPH_WIDTH, (512, 512), FG)
+    glyph = draw_glyph_layer(MASTER_SIZE, MASTER_SIZE * 0.50, (512, 512), FG)
     master.save(ROOT / "master/huchuan-brand-master.png", optimize=True)
     maskable.save(ROOT / "master/huchuan-brand-maskable.png", optimize=True)
     glyph.save(ROOT / "master/huchuan-brand-glyph.png", optimize=True)

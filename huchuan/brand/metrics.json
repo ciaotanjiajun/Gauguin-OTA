@@ -5,25 +5,25 @@
   "corner_radius_percent": 22.65,
   "corner_radius_px": 231.936,
   "glyph_bbox_px": [
-    257,
-    355,
-    767,
-    668
+    258,
+    293,
+    768,
+    756
   ],
   "glyph_width_px": 511,
-  "glyph_height_px": 314,
+  "glyph_height_px": 464,
   "glyph_longest_side_percent": 49.902,
   "centroid_px": [
-    512.056,
-    511.977
+    512.096,
+    511.597
   ],
-  "centroid_offset_px": 0.0603,
-  "centroid_offset_percent": 0.0059,
+  "centroid_offset_px": 0.414,
+  "centroid_offset_percent": 0.0404,
   "adaptive_visible_viewport_dp": 72,
   "adaptive_foreground_glyph_width_dp": 36,
   "adaptive_glyph_visible_percent": 50.0,
   "maskable_safe_circle_diameter_percent": 80.0,
-  "maskable_glyph_corner_radius_px": 299.88,
+  "maskable_glyph_corner_radius_px": 345.11,
   "maskable_safe_circle_radius_px": 409.6,
   "notification_glyph_width_dp": 20,
   "legacy_sizes_px": [

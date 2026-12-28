@@ -6,9 +6,13 @@
 package org.lineageos.huchuan
 
 import android.app.Activity
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import android.net.wifi.WifiManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
@@ -104,6 +108,68 @@ class MainActivity : FlutterActivity() {
         requestPermissions(missing.toTypedArray(), REQ_PERMISSIONS)
     }
 
+    internal fun openWifiSettings() {
+        val panel = Intent(Settings.Panel.ACTION_WIFI)
+        try {
+            startActivity(panel)
+            return
+        } catch (_: ActivityNotFoundException) {
+            // Fall through to the full Wi-Fi settings screen.
+        } catch (_: SecurityException) {
+            // Fall through to the full Wi-Fi settings screen.
+        }
+        openWifiSettingsScreen()
+    }
+
+    private fun openWifiSettingsScreen() {
+        try {
+            startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            openAppDetailsSettings()
+        }
+    }
+
+    internal fun openBluetoothSettings() {
+        val adapter =
+            (getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+        if (adapter != null && !adapter.isEnabled) {
+            try {
+                startActivityForResult(
+                    Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE),
+                    REQ_ENABLE_BLUETOOTH,
+                )
+                return
+            } catch (_: SecurityException) {
+                // Missing BLUETOOTH_CONNECT or an OEM policy block; fall back to settings.
+            } catch (_: ActivityNotFoundException) {
+                // Fall back to settings below.
+            }
+        }
+        try {
+            startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        } catch (_: ActivityNotFoundException) {
+            openAppDetailsSettings()
+        }
+    }
+
+    internal fun bluetoothEnabled(): Boolean? {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            return null
+        }
+        val adapter =
+            (getSystemService(BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
+        return adapter?.isEnabled
+    }
+
+    internal fun wifiEnabled(): Boolean? {
+        val wifi = applicationContext.getSystemService(WifiManager::class.java) ?: return null
+        @Suppress("DEPRECATION")
+        return wifi.isWifiEnabled
+    }
+
     internal fun openBatterySettings() {
         val candidates = BatteryOptimizationOemHelper.intentsForCurrentDevice(this)
         for (intent in candidates) {
@@ -135,6 +201,9 @@ class MainActivity : FlutterActivity() {
             REQ_PICK_FILES -> {
                 if (resultCode != Activity.RESULT_OK || data == null) return
                 launchSendForPickedFiles(data)
+            }
+            REQ_ENABLE_BLUETOOTH -> {
+                channel?.invokeMethod("stateChanged", null)
             }
             REQ_PICK_FOLDER -> {
                 if (resultCode != Activity.RESULT_OK) return
@@ -193,5 +262,6 @@ class MainActivity : FlutterActivity() {
         private const val REQ_PICK_FILES = 4102
         private const val REQ_PICK_FOLDER = 4103
         private const val REQ_PERMISSIONS = 4104
+        private const val REQ_ENABLE_BLUETOOTH = 4105
     }
 }

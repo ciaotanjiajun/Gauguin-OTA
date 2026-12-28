@@ -14,6 +14,9 @@ Map<String, dynamic> state({bool enabled = true}) => {
   'transferDetails': false,
   'missingPermissions': 0,
   'mandatoryPermissionsMissing': false,
+  'nearbyPermissionsMissing': false,
+  'bluetoothEnabled': true,
+  'wifiEnabled': true,
   'notificationsGranted': true,
   'batteryOptimizationExempt': true,
   'fullScreenIntentApplicable': true,
@@ -382,46 +385,20 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('top bar uses fixed-color BrandMark instead of swap_horiz', (
-    tester,
-  ) async {
-    addTearDown(() {
-      tester.platformDispatcher.clearPlatformBrightnessTestValue();
-    });
+  testWidgets('top bar keeps only the title text', (tester) async {
+    await tester.pumpWidget(const HuchuanApp());
+    await tester.pumpAndSettle();
 
-    for (final brightness in Brightness.values) {
-      tester.platformDispatcher.platformBrightnessTestValue = brightness;
-      installMock(
-        palettes: frameworkResPalettes(night: brightness == Brightness.dark),
-      );
-      await tester.pumpWidget(HuchuanApp(key: ValueKey(brightness)));
-      await tester.pumpAndSettle();
-
-      final context = tester.element(find.byType(BrandMark));
-      expect(Theme.of(context).brightness, brightness);
-      expect(find.byType(BrandMark), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(BrandMark),
-          matching: find.byType(Icon),
-        ),
-        findsNothing,
-      );
-      expect(find.byIcon(Icons.swap_horiz), findsNothing);
-
-      final mark = tester.widget<Container>(find.byKey(BrandMark.markKey));
-      final decoration = mark.decoration! as BoxDecoration;
-      expect(decoration.color, const Color(0xFFEADDFF));
-      expect(decoration.borderRadius, BorderRadius.circular(44 * 22.65 / 100));
-      final paintFinder = find.descendant(
-        of: find.byKey(BrandMark.markKey),
-        matching: find.byType(CustomPaint),
-      );
-      final paint = tester.widget<CustomPaint>(paintFinder).painter;
-      expect(paint, isA<HuchuanBrandMarkPainter>());
-      expect(HuchuanBrandMarkPainter.glyph, const Color(0xFF625B71));
-      expect(HuchuanBrandMarkPainter.background, const Color(0xFFEADDFF));
-    }
+    final topBar = find.byKey(const Key('huchuan-top-bar'));
+    expect(topBar, findsOneWidget);
+    expect(
+      find.descendant(of: topBar, matching: find.text('互传')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: topBar, matching: find.byType(Icon)),
+      findsNothing,
+    );
   });
 
   testWidgets('compact permission banner keeps 14sp and 48dp action', (

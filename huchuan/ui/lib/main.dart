@@ -34,6 +34,7 @@ class HuchuanTokens {
   static const double brandMarkSize = 44;
   static const double brandMarkRadius = brandMarkSize * 22.65 / 100;
   static const double brandGlyphMaxWidth = brandMarkSize * 0.50;
+  /// 系统应用图标、通知图标与 QS 磁贴母版使用统一品牌色。
   static const Color brandBackground = Color(0xFFEADDFF);
   static const Color brandForeground = Color(0xFF625B71);
 }
@@ -354,6 +355,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   String? _error;
   Timer? _ticker;
   int _remaining = 0;
+  bool _startupPermissionCheckDone = false;
 
   @override
   void initState() {
@@ -396,6 +398,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         _remaining = _intOf('visibilityRemainingSeconds');
       });
       _syncTicker();
+      _checkStartupPermissions();
     } on PlatformException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -421,6 +424,15 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       _remaining = _intOf('visibilityRemainingSeconds');
     });
     _syncTicker();
+  }
+
+  void _checkStartupPermissions() {
+    if (_startupPermissionCheckDone) return;
+    _startupPermissionCheckDone = true;
+    if (_intOf('missingPermissions') <= 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _invokeAction('requestPermissions');
+    });
   }
 
   void _syncTicker() {
@@ -481,12 +493,22 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       final result = await _channel.invokeMethod(method, arguments);
       if (result is Map) {
         _applyState(result);
+      } else if (method == 'requestPermissions') {
+        await _refresh();
       }
     } on PlatformException catch (e) {
       _toast(e.message ?? '操作失败，请重试');
     } catch (_) {
       _toast('操作失败，请重试');
     }
+  }
+
+  Future<void> _onReceiverEnabledChanged(bool value) async {
+    if (value && _intOf('missingPermissions') > 0) {
+      await _invokeAction('requestPermissions');
+      if (!mounted || _intOf('missingPermissions') > 0) return;
+    }
+    await _invokeState('setReceiverEnabled', value);
   }
 
   void _onVisibilityChanged(Set<String> selection) {
@@ -551,10 +573,36 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                             onPickFiles: () => _invokeAction('pickFiles'),
                             onPickFolder: () => _invokeAction('pickFolder'),
                           ),
-                          if (_boolOf('mandatoryPermissionsMissing')) ...[
+                          if (_boolOf('mandatoryPermissionsMissing') ||
+                              _boolOf('nearbyPermissionsMissing') ||
+                              _intOf('missingPermissions') > 0) ...[
                             const SizedBox(height: HuchuanTokens.cardGap),
                             _PermissionBanner(
+                              message:
+                                  _boolOf('mandatoryPermissionsMissing') ||
+                                      _boolOf('nearbyPermissionsMissing')
+                                  ? '缺少附近设备权限'
+                                  : '通知权限未开启',
                               onTap: () => _invokeAction('requestPermissions'),
+                            ),
+                          ],
+                          if (_state?['bluetoothEnabled'] == false) ...[
+                            const SizedBox(height: HuchuanTokens.cardGap),
+                            _PermissionBanner(
+                              icon: Icons.bluetooth_disabled_rounded,
+                              message: '蓝牙已关闭，无法发现附近设备',
+                              actionLabel: '去开启',
+                              onTap: () =>
+                                  _invokeAction('openBluetoothSettings'),
+                            ),
+                          ],
+                          if (_state?['wifiEnabled'] == false) ...[
+                            const SizedBox(height: HuchuanTokens.cardGap),
+                            _PermissionBanner(
+                              icon: Icons.wifi_off_rounded,
+                              message: 'Wi‑Fi 已关闭，传输可能不可用',
+                              actionLabel: '去开启',
+                              onTap: () => _invokeAction('openWifiSettings'),
                             ),
                           ],
                           const SizedBox(height: HuchuanTokens.sectionGap),
@@ -563,8 +611,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           _ReceiveCard(
                             enabled: _boolOf('receiverEnabled'),
                             mode: _stringOf('visibilityMode', 'always'),
-                            onEnabledChanged: (value) =>
-                                _invokeState('setReceiverEnabled', value),
+                            onEnabledChanged: _onReceiverEnabledChanged,
                             onVisibilityChanged: _onVisibilityChanged,
                           ),
                           const SizedBox(height: HuchuanTokens.sectionGap),
@@ -589,90 +636,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 }
 
-/// Fixed-color brand mark. 官方 Material 图标库没有互传双箭头等价图形，
-/// 因此这里保留 CustomPaint 品牌绘制；颜色、圆角与占位比例仍统一走 token。
-class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = HuchuanTokens.brandMarkSize});
-
-  static const Key markKey = Key('huchuan-brand-mark');
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: markKey,
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: HuchuanTokens.brandBackground,
-        borderRadius: BorderRadius.circular(size * 22.65 / 100),
-      ),
-      child: CustomPaint(painter: const HuchuanBrandMarkPainter()),
-    );
-  }
-}
-
-class HuchuanBrandMarkPainter extends CustomPainter {
-  const HuchuanBrandMarkPainter();
-
-  static const Color background = HuchuanTokens.brandBackground;
-  static const Color glyph = HuchuanTokens.brandForeground;
-
-  static const List<Offset> _top = [
-    Offset(-232, -113),
-    Offset(100, -113),
-    Offset(100, -152),
-    Offset(248, -82),
-    Offset(100, -12),
-    Offset(100, -51),
-    Offset(-232, -51),
-  ];
-  static const List<Offset> _bottom = [
-    Offset(232, 113),
-    Offset(-100, 113),
-    Offset(-100, 152),
-    Offset(-248, 82),
-    Offset(-100, 12),
-    Offset(-100, 51),
-    Offset(232, 51),
-  ];
-
-  Path _path(List<Offset> points, double scale) {
-    final path = Path()
-      ..moveTo(points.first.dx * scale, points.first.dy * scale);
-    for (final point in points.skip(1)) {
-      path.lineTo(point.dx * scale, point.dy * scale);
-    }
-    return path..close();
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.width * 0.50 / 496.0;
-    canvas.save();
-    canvas.translate(size.width / 2, size.height / 2);
-    final paint = Paint()
-      ..color = glyph
-      ..style = PaintingStyle.fill
-      ..isAntiAlias = true;
-    canvas.drawPath(_path(_top, scale), paint);
-    canvas.drawPath(_path(_bottom, scale), paint);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant HuchuanBrandMarkPainter oldDelegate) => false;
-}
-
 class _TopBar extends StatelessWidget {
   const _TopBar();
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      key: const Key('huchuan-top-bar'),
       children: [
-        const BrandMark(),
-        const SizedBox(width: 12),
         Expanded(
           child: Text(
             '互传',
@@ -933,9 +904,17 @@ class _ActionCard extends StatelessWidget {
 }
 
 class _PermissionBanner extends StatelessWidget {
-  const _PermissionBanner({required this.onTap});
+  const _PermissionBanner({
+    required this.onTap,
+    this.icon = Icons.warning_amber_rounded,
+    this.message = '缺少附近设备权限',
+    this.actionLabel = '去授权',
+  });
 
   final VoidCallback onTap;
+  final IconData icon;
+  final String message;
+  final String actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -945,12 +924,8 @@ class _PermissionBanner extends StatelessWidget {
       // 背景、文字、内边距仍全部来自 MaterialBannerTheme。
       borderRadius: BorderRadius.circular(HuchuanTokens.radiusCard),
       child: MaterialBanner(
-        leading: Icon(
-          Icons.warning_amber_rounded,
-          color: scheme.onErrorContainer,
-          size: 24,
-        ),
-        content: const Text('缺少附近设备权限'),
+        leading: Icon(icon, color: scheme.onErrorContainer, size: 24),
+        content: Text(message),
         actions: [
           FilledButton.tonal(
             onPressed: onTap,
@@ -959,7 +934,7 @@ class _PermissionBanner extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
               tapTargetSize: MaterialTapTargetSize.padded,
             ),
-            child: const Text('去授权'),
+            child: Text(actionLabel),
           ),
         ],
       ),
