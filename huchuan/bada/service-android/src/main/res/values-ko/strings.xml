@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Korean (`ko`) string overrides for :service-android. Mirrors
+  every user-visible string in `values/strings.xml` so receiver and
+  consent notifications render in Korean on a Korean-locale device
+  while every other locale falls back to the English originals.
+
+  Format placeholders (%1$s, %1$d, etc.) and escaped quotes are
+  preserved verbatim — translators only adjust the surrounding
+  prose. Pluralisation is still handled in code (no `<plurals>`
+  resources here yet); the segment strings below match what the
+  consent / progress notification builders interpolate.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Receiver foreground notification channel + body (#21). -->
+    <string name="receiver_notification_channel_name">互传 수신기</string>
+    <string name="receiver_notification_title">互传가 활성화되어 있습니다</string>
+
+    <!-- Consent notification (#22). -->
+    <string name="consent_notification_channel_name">수신 요청</string>
+
+
+    <!-- Mixed-introduction summary (#40). -->
+    <string name="consent_notification_segment_files" tools:ignore="PluralsCandidate">파일 %1$d개</string>
+    <string name="consent_notification_segment_urls" tools:ignore="PluralsCandidate">URL %1$d개</string>
+    <string name="consent_notification_segment_addresses" tools:ignore="PluralsCandidate">주소 %1$d개</string>
+    <string name="consent_notification_segment_phone_numbers" tools:ignore="PluralsCandidate">전화번호 %1$d개</string>
+    <string name="consent_notification_segment_texts" tools:ignore="PluralsCandidate">텍스트 %1$d개</string>
+    <string name="consent_notification_segment_photos" tools:ignore="PluralsCandidate">사진 %1$d장</string>
+    <string name="consent_notification_segment_videos" tools:ignore="PluralsCandidate">동영상 %1$d개</string>
+    <string name="consent_notification_pin_label">PIN</string>
+    <string name="consent_notification_filelist_item">%1$s · %2$s</string>
+    <string name="consent_notification_filelist_more" tools:ignore="PluralsCandidate">외 %1$d개</string>
+
+    <!-- Folder-receive summary (#39). -->
+
+    <string name="consent_notification_action_accept">수락</string>
+    <string name="consent_notification_action_reject">거부</string>
+
+    <!-- Transfer progress notification (#46). -->
+    <string name="transfer_progress_channel_name">전송 진행 상황</string>
+
+    <string name="transfer_progress_title_unknown_sender">파일 받는 중</string>
+
+    <string name="transfer_progress_body_eta">%1$s 남음</string>
+
+    <string name="transfer_progress_duration_few_seconds">1초 미만</string>
+    <string name="transfer_progress_duration_seconds" tools:ignore="PluralsCandidate">%1$d초</string>
+    <string name="transfer_progress_duration_about_minutes" tools:ignore="PluralsCandidate">약 %1$d분</string>
+    <string name="transfer_progress_duration_about_hours" tools:ignore="PluralsCandidate">약 %1$d시간</string>
+
+    <string name="transfer_progress_action_cancel">취소</string>
+
+</resources>

@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  简体中文 (zh-rCN) 字符串覆盖。Android 资源系统会为主区域设置为简体中文
+  (zh-CN、zh-rCN) 的设备选用此文件；其他区域设置将回退到 values/strings.xml
+  中的英文版本。
+
+  翻译说明：
+    * app_name、贡献者姓名、品牌标签（"Quick Share"、"bada"）等专有名词不翻译。
+    * credit_teqhnikacross_desc —— 贡献者要求该句在所有语言中保持英文原文。
+    * credit_parami_desc —— 跨区域保持英文原文。
+    * qs_tile_label、transfer_progress_percent 不覆盖（参见 ko 注释）。
+    * 格式占位符（%1$s、%1$d、%%、\n 等）和转义字符原样保留。
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- 主界面底部导航标签 -->
+    <string name="nav_send_receive_title">发送 · 接收</string>
+    <string name="nav_settings_title">设置</string>
+
+    <!-- 工具栏溢出菜单 / 致谢界面 -->
+    <string name="menu_credit">致谢</string>
+    <string name="credit_activity_label">致谢</string>
+
+    <!-- 致谢界面，开发者板块 -->
+    <string name="credit_kevin_desc"></string>
+    <!-- YEONFEEL 的标语（简体中文版）。英文版在 values/，韩文版在 values-ko/，日文版在 values-ja/ -->
+    <string name="credit_yeonfeel_desc"></string>
+    <!-- 致谢界面，QA 板块 -->
+    <string name="credit_chiyak_qa_desc"></string>
+    <string name="credit_parami_desc"></string>
+
+    <string name="credit_avatar_description">贡献者头像</string>
+    <!-- 底部特别感谢紧凑行。"Chiyak" 为专有名词，仅括号内的说明文字翻译 -->
+    <string name="credit_thanks_compact">Chiyak · 开发者令牌</string>
+
+    <!-- 发送/接收标签页的文件选择入口 -->
+    <string name="main_send_files_button">发送文件</string>
+    <string name="main_send_files_subtitle"></string>
+    <string name="main_send_files_pick_failed">无法打开文件选择器</string>
+    <string name="main_send_files_no_selection">未选择文件</string>
+
+    <!-- 发送/接收标签页照片预览卡片上方的空闲状态说明 -->
+    <string name="main_send_waiting">等待接收</string>
+    <string name="main_send_preview_photo_description">最近相册照片预览</string>
+
+    <!-- 始终可见开关（#34）—— 开/关标签、提示和说明文字 -->
+    <string name="main_always_visible_title">始终可见</string>
+    <string name="main_always_visible_subtitle"></string>
+    <string name="main_always_visible_off_title">扫描时可见</string>
+    <string name="main_always_visible_caption_on"></string>
+    <string name="main_always_visible_caption_off"></string>
+
+    <!-- 摇晃举报 Bug 开关 -->
+    <string name="main_bug_report_title">摇晃手机提交反馈</string>
+    <string name="main_bug_report_subtitle"></string>
+    <string name="main_keep_screen_on_title">传输时保持屏幕常亮</string>
+    <string name="main_keep_screen_on_subtitle"></string>
+    <string name="main_transfer_expert_title">显示传输详情</string>
+    <string name="main_transfer_expert_subtitle"></string>
+
+    <string name="transfer_expert_speed">速度：%1$s</string>
+    <string name="transfer_expert_speed_value">%1$s 每秒</string>
+    <string name="transfer_expert_eta">剩余时间：%1$s</string>
+    <string name="transfer_expert_medium">传输方式：%1$s</string>
+    <string name="transfer_expert_wifi_band">Wi-Fi 频段：%1$s</string>
+    <string name="transfer_expert_calculating">计算中…</string>
+    <string name="transfer_expert_unknown">未知</string>
+    <string name="transfer_expert_wifi_band_24">2.4 GHz</string>
+    <string name="transfer_expert_wifi_band_5">5 GHz</string>
+    <string name="transfer_expert_medium_bluetooth">Bluetooth</string>
+    <string name="transfer_expert_medium_wifi_hotspot">Wi-Fi 热点</string>
+    <string name="transfer_expert_medium_ble">Bluetooth LE</string>
+    <string name="transfer_expert_medium_wifi_lan">Wi-Fi LAN</string>
+    <string name="transfer_expert_medium_wifi_aware">Wi-Fi Aware</string>
+    <string name="transfer_expert_medium_wifi_direct">Wi-Fi Direct</string>
+    <string name="transfer_expert_medium_web_rtc">WebRTC</string>
+    <string name="transfer_expert_medium_ble_l2cap">Bluetooth LE L2CAP</string>
+
+    <!-- 保存位置设置（#42） -->
+    <string name="main_save_location_title">保存位置</string>
+    <string name="main_save_location_subtitle"></string>
+    <string name="main_save_location_default">下载 · 默认</string>
+    <string name="main_save_location_current">当前 · %1$s</string>
+    <string name="main_save_location_pick">选择文件夹</string>
+    <string name="main_save_location_clear">重置</string>
+    <string name="main_save_location_pick_failed">无法保存该文件夹</string>
+
+    <!-- Quick Share 设备广播名称（#141） -->
+    <string name="main_advertised_name_title">设备名称</string>
+    <string name="main_advertised_name_subtitle"></string>
+    <string name="main_advertised_name_hint">设备名称</string>
+    <string name="main_advertised_name_current">当前 · %1$s</string>
+    <string name="main_advertised_name_save">保存名称</string>
+    <string name="main_advertised_name_reset">重置</string>
+
+    <!-- 文件夹发送入口（#38） -->
+    <string name="main_send_folder_button">发送文件夹</string>
+    <string name="main_send_folder_subtitle"></string>
+    <string name="send_folder_subtitle_walking">正在读取文件夹</string>
+    <string name="send_folder_empty">文件夹为空</string>
+    <string name="send_folder_walk_failed">无法读取文件夹</string>
+
+    <!-- 旧版应用迁移横幅（#145） -->
+    <string name="main_legacy_wvmg_banner_title">卸载旧版应用</string>
+    <string name="main_legacy_wvmg_banner_body"></string>
+    <string name="main_legacy_wvmg_banner_uninstall">卸载旧版本</string>
+    <string name="main_legacy_wvmg_banner_unavailable">无法打开卸载对话框</string>
+
+    <!-- 电池优化横幅（#47） -->
+    <string name="main_battery_banner_title">允许后台活动</string>
+    <string name="main_battery_banner_body"></string>
+    <string name="main_battery_banner_open">打开设置</string>
+    <string name="main_battery_banner_skip">跳过</string>
+    <string name="main_battery_banner_unavailable">请在系统设置中管理电池优化</string>
+    <string name="dialog_battery_skip_toast">您可以在设置中更改此选项。</string>
+
+    <!-- 设置标签页"后台活动"行 -->
+    <string name="settings_battery_title">后台活动</string>
+    <string name="settings_battery_subtitle"></string>
+    <string name="settings_battery_status_exempt">已免除电池优化</string>
+    <string name="settings_battery_status_not_exempt">未免除电池优化</string>
+    <string name="settings_battery_open">打开电池设置</string>
+
+    <!-- 设置标签页"全屏传输提醒"行 + 首次启动对话框（Android 14+） -->
+    <string name="settings_fsi_title">全屏传输提醒</string>
+    <string name="settings_fsi_subtitle"></string>
+    <string name="settings_fsi_status_granted">已允许全屏提醒</string>
+    <string name="settings_fsi_status_not_granted">未允许 · 仅通知</string>
+    <string name="settings_fsi_open">打开通知设置</string>
+    <string name="fsi_dialog_body">需要全屏通知权限</string>
+    <string name="fsi_dialog_skip_toast">您可以在设置中更改此选项。</string>
+
+    <!-- 权限引导界面（#26 + #31） -->
+    <string name="onboarding_title">应用权限</string>
+    <string name="onboarding_intro"></string>
+    <string name="onboarding_empty_state">无需额外权限</string>
+    <string name="onboarding_grant_button">授予权限</string>
+    <string name="onboarding_open_settings">打开应用设置</string>
+    <string name="onboarding_continue">不授权继续</string>
+    <string name="onboarding_continue_partial">不授全部权限继续</string>
+    <string name="onboarding_continue_degraded">以降级模式继续</string>
+
+    <!-- 同一 Wi-Fi 网络引导卡片（#85） -->
+    <string name="onboarding_network_card_title">网络要求</string>
+    <string name="onboarding_network_card_body"></string>
+    <string name="onboarding_network_card_dismiss">知道了</string>
+
+    <!-- NEARBY_WIFI_DEVICES（API 33+） -->
+    <string name="permission_nearby_wifi_title">附近 Wi-Fi 设备</string>
+    <string name="permission_nearby_wifi_rationale"></string>
+
+    <!-- POST_NOTIFICATIONS（API 33+） -->
+    <string name="permission_notifications_title">通知</string>
+    <string name="permission_notifications_rationale"></string>
+
+    <!-- BLUETOOTH_ADVERTISE（API 31+，#31 / #121） -->
+    <string name="permission_bluetooth_advertise_title">蓝牙广播</string>
+    <string name="permission_bluetooth_advertise_rationale"></string>
+
+    <!-- BLUETOOTH_SCAN（API 31+，#31） -->
+    <string name="permission_bluetooth_scan_title">附近蓝牙设备</string>
+    <string name="permission_bluetooth_scan_rationale"></string>
+
+    <!-- BLUETOOTH_CONNECT（API 31+） -->
+    <string name="permission_bluetooth_connect_title">蓝牙连接</string>
+    <string name="permission_bluetooth_connect_rationale"></string>
+
+    <!-- ACCESS_FINE_LOCATION（旧版附近设备发现） -->
+    <string name="permission_legacy_nearby_location_title">附近设备位置权限</string>
+    <string name="permission_legacy_nearby_location_rationale"></string>
+
+    <!-- 权限状态标签 -->
+    <string name="permission_status_granted">已授权</string>
+    <string name="permission_status_denied">未授权 · 必要权限</string>
+    <string name="permission_status_optional_denied">未授权 · 可选权限</string>
+    <string name="permission_status_optional_denied_ble">未授权 · 仅 mDNS</string>
+
+    <!-- 分享意图（#24）发送流程 -->
+    <string name="send_activity_label">通过互传发送</string>
+    <string name="send_subtitle_discovering">正在搜索附近设备</string>
+    <string name="send_subtitle_pick_peer">选择设备</string>
+    <string name="send_subtitle_no_usable_route">附近设备暂不可用</string>
+    <string name="send_empty_state">附近暂无设备</string>
+
+    <!-- 同一 Wi-Fi 网络提示卡片（#85） -->
+    <string name="send_network_hint_title">请连接同一 Wi‑Fi 或开启蓝牙</string>
+    <string name="send_network_hint_body"></string>
+    <string name="send_network_hint_dismiss">知道了</string>
+    <!-- 选择器状态的帮助链接 + 底部弹出内容 -->
+    <string name="send_help_link"></string>
+    <string name="send_help_sheet_title">帮助</string>
+    <string name="send_help_sheet_visibility_title"></string>
+    <string name="send_help_sheet_visibility_body"></string>
+    <string name="send_help_sheet_qr_title"></string>
+    <string name="send_help_sheet_qr_body"></string>
+    <string name="send_help_sheet_compat_title"></string>
+    <string name="send_help_sheet_compat_body"></string>
+    <string name="send_help_sheet_close">知道了</string>
+
+    <string name="send_show_qr">显示二维码</string>
+    <string name="send_cancel">取消</string>
+    <string name="send_done">完成</string>
+    <string name="send_unsupported">此内容无法发送</string>
+
+    <!-- 载荷摘要模板 -->
+    <string name="send_payload_text">共享文字</string>
+    <string name="send_payload_link">共享链接</string>
+    <string name="send_payload_single_file">1 个文件</string>
+    <string name="send_payload_multiple_files">%1$d 个文件</string>
+
+    <!-- 连接阶段标签（与 OutboundConnectionState 对应） -->
+    <string name="send_phase_connecting">连接中…</string>
+    <string name="send_phase_handshaking">安全配对中…</string>
+    <string name="send_phase_awaiting_acceptance">等待接收方确认</string>
+    <string name="send_phase_sending">发送中</string>
+    <string name="send_phase_completed">发送成功</string>
+    <string name="send_phase_rejected">接收方拒绝了传输</string>
+    <!-- 具名接收方的拒绝终态。%1$s 为接收方显示名称 -->
+    <string name="send_phase_rejected_by_named">%1$s 拒绝了文件传输</string>
+    <string name="send_phase_cancelled">传输已取消</string>
+    <string name="send_phase_declined_automatically">接收设备当前无法接收</string>
+    <string name="send_cancel_reason_declined_automatically">接收设备已限制接收范围</string>
+    <string name="send_cancel_reason_here">已在本机取消</string>
+    <string name="send_cancel_reason_receiver_closed_request">接收方关闭请求</string>
+    <string name="send_cancel_reason_receiver_stopped">接收方中止传输</string>
+    <string name="send_phase_failed">传输失败</string>
+
+    <!-- 状态面板消息（模板） -->
+    <string name="send_status_target">目标：%1$s</string>
+    <string name="send_status_pin_prompt">请核对接收方验证码</string>
+    <string name="send_status_failure_reason">原因：%1$s</string>
+    <string name="send_status_progress">%1$s | %2$s</string>
+    <!-- 传输路径回退重试时显示。%1$s 为正在尝试的路径短标签 -->
+    <string name="send_status_retrying_route">正在通过 %1$s 重试…</string>
+
+    <!-- 发送过程中进度行追加的速率和剩余时间后缀 -->
+    <string name="send_status_rate">%1$s 每秒</string>
+    <string name="send_status_eta">剩余 %1$s</string>
+    <string name="send_status_duration_few_seconds">不到一秒</string>
+    <string name="send_status_duration_seconds" tools:ignore="PluralsCandidate">%1$d 秒</string>
+    <string name="send_status_duration_about_minutes" tools:ignore="PluralsCandidate">约 %1$d 分钟</string>
+    <string name="send_status_duration_about_hours" tools:ignore="PluralsCandidate">约 %1$d 小时</string>
+
+    <!-- 摇晃举报 Bug 流程（#162） -->
+    <string name="bug_report_confirm_title">要举报 Bug 吗？</string>
+    <string name="bug_report_confirm_body"></string>
+    <string name="bug_report_confirm_yes">是</string>
+    <string name="bug_report_confirm_no">否</string>
+    <string name="bug_report_include_bssid_label">包含 Wi‑Fi BSSID 与诊断</string>
+    <string name="bug_report_collecting">正在准备 Bug 报告…</string>
+    <string name="bug_report_collect_failed">无法准备 Bug 报告：%1$s</string>
+    <string name="bug_report_save_cancelled">Bug 报告保存已取消。</string>
+    <string name="bug_report_save_failed">无法保存 Bug 报告：%1$s</string>
+    <string name="bug_report_saved_title">Bug 报告已保存</string>
+    <string name="bug_report_saved_body">已保存</string>
+    <string name="bug_report_saved_open_issue">打开 GitHub Issue</string>
+    <string name="bug_report_saved_dismiss">关闭</string>
+    <string name="bug_report_issue_chooser">打开方式</string>
+    <string name="bug_report_issue_unavailable">没有可用的浏览器或兼容应用来打开 GitHub。</string>
+
+    <!-- 二维码界面（#20 + #84） -->
+    <string name="show_qr_title">二维码与链接</string>
+    <!-- 二维码面板上的说明文字 -->
+    <string name="show_qr_intro"></string>
+    <string name="show_qr_image_description">互传 配对 URL 的二维码</string>
+    <string name="show_qr_done">完成</string>
+    <!-- 二维码面板底部操作行 -->
+    <string name="show_qr_close">关闭</string>
+    <string name="show_qr_copy_link">复制链接</string>
+    <!-- 点击"复制链接"后显示的 Toast -->
+    <string name="show_qr_link_copied">链接已复制</string>
+
+    <!-- 同意跳板界面（#22） -->
+    <string name="consent_activity_label">传入传输请求</string>
+    <!-- 4 位确认 PIN 上方的简短标题 -->
+    <string name="consent_pin_label">PIN</string>
+    <string name="consent_files_label">待接收文件</string>
+    <string name="consent_button_accept">接受</string>
+    <string name="consent_button_reject">拒绝</string>
+    <string name="consent_unknown_sender">附近设备请求共享</string>
+    <!-- 基于载荷 MIME 类型的具名同意标题模板。%1$s 为发送方设备名称 -->
+    <string name="consent_title_with_name">%1$s 请求共享</string>
+    <string name="consent_title_with_name_images">%1$s 分享图片</string>
+    <string name="consent_title_with_name_videos">%1$s 分享视频</string>
+    <string name="consent_title_with_name_files">%1$s 分享文件</string>
+    <string name="consent_summary_n_items">%1$d 项 · %2$s</string>
+    <string name="consent_summary_no_items">无内容</string>
+    <!-- 文件夹接收摘要（#39）。每个文件均共享相同根目录 parent_folder 时显示 -->
+    <string name="consent_summary_folder">%1$s · %2$d 个文件 · %3$s</string>
+    <!-- 同意对话框文件列表中的逐项行。文件名在第一行，人类可读大小在第二行 -->
+    <string name="consent_file_line">%1$s\n%2$s</string>
+    <string name="consent_text_line_with_title">%1$s\n%2$s</string>
+    <string name="consent_more_items">另有 %1$d 项</string>
+    <string name="consent_dismissed">请求已结束</string>
+
+    <!-- 接受后的同意流程状态（接收中 → 完成/失败） -->
+    <string name="consent_state_receiving">接收中</string>
+    <string name="consent_state_progress">%1$s | %2$s</string>
+    <string name="consent_state_completed">传输完成</string>
+    <string name="consent_state_completed_one">已接收 1 个文件</string>
+    <string name="consent_state_completed_many">已接收 %1$d 个文件</string>
+    <string name="consent_state_failed">传输失败</string>
+    <string name="consent_state_cancelled">已取消</string>
+    <string name="consent_state_view_image">查看图片</string>
+    <string name="consent_state_close">关闭</string>
+    <string name="consent_state_view_image_unavailable">无法打开图片</string>
+
+    <!-- 快捷设置磁贴。qs_tile_label（"Bada"）为专有名词，此处不覆盖 -->
+    <string name="qs_tile_subtitle_on">可被发现</string>
+    <string name="qs_tile_subtitle_off">已关闭</string>
+    <string name="qs_tile_content_desc_on">互传 可被附近设备发现</string>
+    <string name="qs_tile_content_desc_off">互传 不可被发现</string>
+
+    <!-- Locale parity backfill: Name Card (#251), receive-waiting sheet,
+         NFC tap-to-share settings, empty-state radio hints, consent style,
+         update checker, and credits. Keys mirror values/strings.xml. -->
+    <string name="menu_check_updates">检查更新</string>
+    <string name="update_activity_label">检查更新</string>
+    <string name="update_status_checking">正在检查更新…</string>
+    <string name="update_status_up_to_date">您已是最新版本</string>
+    <string name="update_status_available">有新更新可用</string>
+    <string name="update_status_error">无法检查更新</string>
+    <string name="update_subtitle_current_version">当前：%1$s</string>
+    <string name="update_button_check_again">再次检查</string>
+    <string name="update_button_update">更新</string>
+    <string name="update_notification_channel_name">应用更新</string>
+    <string name="update_notification_channel_desc">互传有更新时通知</string>
+    <string name="update_notification_title">互传 有可用更新</string>
+    <string name="update_notification_text">版本 %1$s 已可安装</string>
+    <string name="update_notification_action_github">在 GitHub 上查看</string>
+    <string name="update_notification_action_download">下载并安装</string>
+    <string name="update_downloading_title">正在下载更新…</string>
+    <string name="update_download_failed_title">更新下载失败</string>
+    <string name="update_download_failed_text">无法下载更新</string>
+    <string name="update_install_need_unknown_sources">请允许安装未知应用</string>
+    <string name="update_install_started">正在下载更新…</string>
+    <string name="update_install_success">互传 已更新</string>
+    <string name="update_install_failed">无法安装更新</string>
+    <string name="update_confirm_notification_title">确认 互传 更新</string>
+    <string name="update_confirm_notification_text">点按确认安装</string>
+    <string name="update_open_release_failed">无法打开发布页面</string>
+    <string name="settings_auto_update_title">自动检查更新</string>
+    <string name="settings_auto_update_subtitle"></string>
+    <string name="credit_section_developer">开发</string>
+    <string name="credit_section_polisher">打磨</string>
+    <string name="credit_section_qa">QA</string>
+    <string name="credit_section_thanks">特别感谢</string>
+    <string name="credit_teqhnikacross_desc"></string>
+    <string name="settings_nfc_diagnostics_title">显示 NFC 碰一碰诊断</string>
+    <string name="settings_nfc_diagnostics_subtitle"></string>
+    <string name="settings_nfc_title">NFC 碰一碰分享</string>
+    <string name="settings_nfc_subtitle"></string>
+    <string name="settings_nfc_mode_sheet">仅在接收面板打开时</string>
+    <string name="settings_nfc_mode_foreground">应用打开时</string>
+    <string name="settings_nfc_mode_background">始终 · 含后台</string>
+    <string name="settings_consent_style_title">接收提示样式</string>
+    <string name="settings_consent_style_subtitle"></string>
+    <string name="settings_consent_style_recolored">重新着色按钮</string>
+    <string name="settings_consent_style_bridge">桥接卡片样式</string>
+    <string name="settings_consent_style_sheet">仅底部面板</string>
+    <string name="settings_consent_style_sheet_needs_fsi">需要全屏通知权限</string>
+    <string name="send_empty_state_no_bt_no_wifi">附近暂无设备 · 请检查蓝牙与 Wi‑Fi</string>
+    <string name="send_empty_state_no_bt">附近暂无设备 · 请开启蓝牙</string>
+    <string name="send_bluetooth_off_banner">蓝牙已关闭</string>
+    <string name="send_bluetooth_off_banner_action">打开</string>
+    <string name="send_empty_state_no_wifi">附近暂无设备 · 请连接同一 Wi‑Fi</string>
+    <string name="send_help_sheet_tap_title"></string>
+    <string name="send_help_sheet_tap_body"></string>
+    <string name="send_status_tap_waiting_wifi">等待 Wi‑Fi</string>
+    <string name="consent_state_waiting_title">等待接收</string>
+    <string name="consent_state_waiting_body"></string>
+    <string name="nfc_tap_hce_service_description">互传 碰一碰分享</string>
+    <string name="nfc_hce_service_description">互传 NFC 链接</string>
+    <string name="nfc_namecard_hce_service_description">互传 名片</string>
+    <string name="settings_master_on">互传已开启</string>
+    <string name="settings_master_off">互传已关闭</string>
+    <string name="main_master_off_caption"></string>
+    <string name="settings_name_card_row_title">名片</string>
+    <string name="settings_name_card_row_subtitle"></string>
+    <string name="name_card_activity_label">名片</string>
+    <string name="name_card_setup_title">我的名片</string>
+    <string name="name_card_setup_subtitle"></string>
+    <string name="name_card_enable_title">碰一碰分享名片</string>
+    <string name="name_card_field_name">姓名</string>
+    <string name="name_card_field_phone">电话</string>
+    <string name="name_card_field_email">电子邮件</string>
+    <string name="name_card_use_phone_info">使用手机信息</string>
+    <string name="name_card_use_phone_info_filled">已填充</string>
+    <string name="name_card_use_phone_info_empty">未找到可填充信息</string>
+    <string name="name_card_use_phone_info_denied">未授权 · 请手动填写</string>
+    <string name="name_card_save">保存</string>
+    <string name="name_card_saved">已保存名片</string>
+    <string name="name_card_clear">清除</string>
+    <string name="name_card_cleared">已清除名片</string>
+    <string name="name_card_save_empty">请先输入姓名、电话或电子邮件</string>
+    <string name="name_card_choose_share">选择要分享的信息</string>
+    <string name="name_card_choose_share_title">选择要分享的信息</string>
+    <string name="name_card_share_saved">已保存要分享的信息</string>
+    <string name="name_card_transfer_connecting">正在连接…</string>
+    <string name="name_card_transfer_failed">无法连接</string>
+    <string name="name_card_transfer_share">分享</string>
+    <string name="name_card_transfer_receive_only">仅接收</string>
+    <string name="name_card_transfer_save">保存</string>
+    <string name="name_card_transfer_done">完成</string>
+    <string name="name_card_transfer_no_name">无姓名</string>
+    <string name="name_card_transfer_waiting">等待中…</string>
+    <string name="name_card_transfer_declined">对方拒绝分享</string>
+    <string name="name_card_transfer_no_response">无回应</string>
+    <string name="name_card_share_error">无法准备名片</string>
+    <string name="name_card_consent_headsup_waiting">等待对方回应</string>
+    <string name="name_card_consent_headsup_declined">对方拒绝分享</string>
+    <string name="name_card_consent_channel">名片确认</string>
+    <string name="name_card_exchange_channel">名片交换</string>
+    <string name="name_card_exchange_notification">正在分享名片</string>
+
+    <!-- Settings > Theme (app theme picker). -->
+    <string name="settings_theme_title">主题</string>
+    <string name="settings_theme_bada_description"></string>
+    <string name="settings_theme_material_expressive_description"></string>
+    <string name="settings_wallpaper_colors_title">壁纸颜色</string>
+    <string name="settings_wallpaper_colors_subtitle"></string>
+</resources>

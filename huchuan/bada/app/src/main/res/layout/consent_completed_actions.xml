@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Completed-state action row of the consent sheet. Both themes use the same
+  official MaterialButtonGroup and MaterialButton controls; the theme tokens
+  decide whether the buttons are Bada frosted plates or M3 Expressive buttons.
+  Same ids as consent_completed_actions_m3e.xml.
+-->
+<com.google.android.material.button.MaterialButtonGroup xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="24dp"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:spacing="12dp">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/consent_completed_close_button"
+        style="?attr/badaButtonStyle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/consent_state_close" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/consent_completed_view_button"
+        style="?attr/badaPrimaryButtonStyle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:text="@string/consent_state_view_image"
+        android:visibility="gone" />
+
+</com.google.android.material.button.MaterialButtonGroup>

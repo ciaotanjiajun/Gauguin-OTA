@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>互传 Huchuan maskable 方图</title>
+  <rect width="1024" height="1024" fill="#EADDFF"/>
+  <g fill="#625B71" transform="translate(512 512) scale(1.0322580645) translate(-256 -158)">
+    <path d="M24,45 L356,45 L356,6 L504,76 L356,146 L356,107 L24,107 Z"/>
+    <path d="M488,271 L156,271 L156,310 L8,240 L156,170 L156,209 L488,209 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Device picker item used inside the RecyclerView grid. Progress and disc are
+  official Material/AndroidX views: CircularProgressIndicator stacked with a
+  ShapeableImageView, a centered ImageView glyph, and an official check
+  ImageView for the completed state. The two TextViews keep the device name
+  (inherits the theme text color) and the status line.
+-->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <FrameLayout
+        android:id="@+id/device_icon_ring"
+        android:layout_width="64dp"
+        android:layout_height="64dp">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/device_icon_progress"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:indeterminate="false"
+            android:max="100"
+            android:visibility="invisible"
+            app:indicatorColor="@android:color/white"
+            app:indicatorInset="3dp"
+            app:trackColor="#33FFFFFF"
+            app:trackThickness="3dp" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/device_icon_disc"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Bada.PeerDisc" />
+
+        <ImageView
+            android:id="@+id/device_icon_glyph"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_device_smartphone_24"
+            android:tint="@android:color/white" />
+
+        <ImageView
+            android:id="@+id/device_icon_complete"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/m3_ic_check_24px"
+            android:tint="@android:color/white"
+            android:visibility="gone" />
+
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/device_icon_name"
+        android:layout_width="96dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:paddingTop="6dp"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/device_icon_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textSize="14sp" />
+
+</merge>

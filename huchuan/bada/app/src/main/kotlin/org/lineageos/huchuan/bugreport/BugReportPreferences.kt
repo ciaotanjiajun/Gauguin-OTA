@@ -1,0 +1,29 @@
+/*
+ * Copyright 2026 Bada contributors.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+package org.lineageos.huchuan.bugreport
+
+import android.content.Context
+import android.content.SharedPreferences
+
+internal class BugReportPreferences(
+    private val prefs: SharedPreferences,
+) {
+    fun isShakeToReportEnabled(): Boolean = prefs.getBoolean(KEY_SHAKE_TO_REPORT_ENABLED, false)
+
+    fun setShakeToReportEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_SHAKE_TO_REPORT_ENABLED, enabled).apply()
+    }
+
+    internal companion object {
+        private const val PREFS_NAME = "huchuan.bug_report"
+        private const val KEY_SHAKE_TO_REPORT_ENABLED = "shake_to_report_enabled"
+
+        fun from(context: Context): BugReportPreferences =
+            BugReportPreferences(
+                context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE),
+            )
+    }
+}

@@ -1,0 +1,57 @@
+PASS master canvas 1024 :: 1024
+PASS background #EADDFF :: #EADDFF
+PASS glyph #625B71 :: #625B71
+PASS corner radius 22.65% :: 22.65
+PASS longest side 48-52% :: 49.902%
+PASS target ~50% :: 49.902%
+PASS centroid offset <= 0.5% :: 0.0059%
+PASS maskable glyph within 80% safe circle :: 299.88 < 409.6
+PASS adaptive visible 50% :: 50.0%
+PASS notification width 20dp :: 20
+PASS master image 1024x1024 :: (1024, 1024)
+PASS master corner background :: (234, 221, 255, 0)
+PASS measured longest side 48-52% :: 49.219%
+PASS measured centroid offset <= 0.5% :: 0.0041%
+PASS measured glyph pixel count :: 60437
+PASS maskable square 1024 :: (1024, 1024)
+PASS maskable full-bleed corners
+PASS maskable glyph inside 80% safe circle :: 266.26 < 409.6
+PASS preview exists: mask-circle.png
+PASS preview exists: mask-rounded.png
+PASS preview exists: mask-square.png
+PASS preview exists: android13-monochrome.png
+PASS preview exists: android13-monochrome-preview.png
+PASS preview exists: notification-24-preview.png
+PASS preview exists: qs-tile-108.png
+PASS preview exists: brandmark-44dp-4x.png
+PASS preview exists: brand-contact-sheet.png
+PASS preview exists: main-light.png
+PASS preview exists: main-dark.png
+PASS mask no clipping: mask-circle.png :: 60437 glyph px
+PASS mask no clipping: mask-rounded.png :: 60437 glyph px
+PASS mask no clipping: mask-square.png :: 60437 glyph px
+PASS main screen size: main-light.png :: (360, 800)
+PASS main screen size: main-dark.png :: (360, 800)
+PASS adaptive foreground 108dp
+PASS adaptive foreground glyph color
+PASS adaptive foreground scale yields 50% of 72dp
+PASS monochrome white glyph
+PASS notification and QS 24dp white
+PASS v26/ic_launcher.xml unified bg/fg
+PASS v26/ic_launcher_round.xml unified bg/fg
+PASS v31/ic_launcher.xml unified bg/fg
+PASS v31/ic_launcher_round.xml unified bg/fg
+PASS v33/ic_launcher.xml unified bg/fg
+PASS v33/ic_launcher_round.xml unified bg/fg
+PASS legacy icon mdpi/ic_launcher.png
+PASS legacy icon mdpi/ic_launcher_round.png
+PASS legacy icon hdpi/ic_launcher.png
+PASS legacy icon hdpi/ic_launcher_round.png
+PASS legacy icon xhdpi/ic_launcher.png
+PASS legacy icon xhdpi/ic_launcher_round.png
+PASS legacy icon xxhdpi/ic_launcher.png
+PASS legacy icon xxhdpi/ic_launcher_round.png
+PASS legacy icon xxxhdpi/ic_launcher.png
+PASS legacy icon xxxhdpi/ic_launcher_round.png
+
+55/55 checks passed

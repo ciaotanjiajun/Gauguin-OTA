@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Japanese (`ja`) string overrides. The Android resource system
+  picks this file for any device whose primary locale resolves to
+  Japanese (`ja`, `ja-rJP`); every other locale falls back to the
+  canonical English copy in `values/strings.xml`.
+
+  Pairing additions: when adding a new translatable string, add the
+  English copy in `values/strings.xml` first, then the Japanese
+  rendering here. Keep the resource name identical between both
+  files. Format placeholders (%1$s, %1$d, %%, etc.) and escaped
+  glyphs are preserved verbatim — translators only adjust the
+  surrounding prose.
+
+  A small set of strings is intentionally NOT translated, matching
+  the Korean (`values-ko`) policy:
+    * `app_name`, contributor display names, brand-y labels
+      ("Quick Share", "bada") — proper nouns.
+    * `credit_section_*` headers — render in English on Japanese
+      devices too (designed wordmarks, not translatable labels).
+    * `credit_teqhnikacross_desc` — the contributor explicitly
+      asked for "We all want to be loved" rendered as-is.
+
+  `credit_yeonfeel_desc` and `credit_thanks_compact` used to be left
+  Korean-in-canonical; both are now fully localized (English canonical,
+  Korean in values-ko, Japanese here). For `credit_thanks_compact` only
+  the parenthetical contribution note is translated — "Chiyak" stays.
+-->
+<resources>
+
+    <!-- Bottom-navigation tab labels for MainActivity. -->
+    <string name="nav_settings_title">設定</string>
+
+    <!-- Toolbar overflow menu / Credit screen. "クレジット" is the
+         established loanword for a contributor credit list. -->
+    <string name="menu_credit">クレジット</string>
+    <string name="credit_activity_label">クレジット</string>
+
+    <!-- "アップデートを確認" オーバーフロー項目 + 画面。 -->
+    <string name="menu_check_updates">アップデートを確認</string>
+    <string name="update_activity_label">アップデートを確認</string>
+    <string name="update_status_checking">アップデートを確認しています…</string>
+    <string name="update_status_up_to_date">最新バージョンです</string>
+    <string name="update_status_available">新しいアップデートがあります</string>
+    <string name="update_status_error">アップデートを確認できませんでした</string>
+    <string name="update_subtitle_current_version">現在: %1$s</string>
+    <string name="update_subtitle_latest_version">%1$s</string>
+    <string name="update_button_check_again">再確認</string>
+    <string name="update_button_update">アップデート</string>
+    <!-- 自動アップデート確認: 通知 + ダウンロード/インストールのフロー。 -->
+    <string name="update_notification_channel_name">アプリのアップデート</string>
+    <string name="update_notification_title">互传 のアップデートがあります</string>
+    <string name="update_notification_text">バージョン %1$s をインストールできます</string>
+    <string name="update_notification_action_github">GitHub で表示</string>
+    <string name="update_notification_action_download">ダウンロードしてインストール</string>
+    <string name="update_downloading_title">アップデートをダウンロードしています…</string>
+    <string name="update_downloading_text">互传 %1$s</string>
+    <string name="update_download_failed_title">アップデートのダウンロードに失敗しました</string>
+    <string name="update_install_started">アップデートをダウンロードしています…</string>
+    <string name="update_install_success">互传 をアップデートしました</string>
+    <string name="update_install_failed">アップデートをインストールできませんでした</string>
+    <string name="update_confirm_notification_title">互传 アップデートの確認</string>
+    <string name="settings_auto_update_title">自動アップデート確認</string>
+
+    <!-- `credit_section_developer`, `credit_section_polisher`,
+         `credit_section_qa`, `credit_section_thanks` are intentionally
+         NOT translated here (no override), matching the Korean policy:
+         the four credit section headers render in English on Japanese
+         devices too. -->
+
+    <!-- Credit screen, Developer section. -->
+    <!-- YEONFEEL's tagline (Japanese rendering of the Korean source
+         "아무도 알지 못하는 세상을 걷는 법"). -->
+    <!-- Credit screen, QA section. -->
+
+    <string name="credit_avatar_description">貢献者のアバター</string>
+    <!-- Special Thanks compact line. "Chiyak" is a proper noun; only the
+         parenthetical contribution note is localized. -->
+
+    <!-- File-picker entry point on the Send/Receive tab. -->
+    <string name="main_send_files_button">ファイルを送信</string>
+
+    <!-- Idle state caption above the photo preview cards. -->
+    <string name="main_send_preview_photo_description">最近のギャラリー写真のプレビュー</string>
+
+    <!-- Always-visible pill (#34) — ON / OFF labels, tooltip, and
+         caption. -->
+    <string name="main_always_visible_off_title">スキャン時に表示</string>
+
+    <!-- Shake-to-report bug toggle. -->
+
+    <string name="transfer_expert_speed">速度: %1$s</string>
+    <string name="transfer_expert_eta">残り時間: %1$s</string>
+    <string name="transfer_expert_medium">転送方式: %1$s</string>
+    <string name="transfer_expert_wifi_band">Wi-Fi 帯域: %1$s</string>
+    <string name="transfer_expert_calculating">計算中…</string>
+    <string name="transfer_expert_unknown">不明</string>
+    <string name="transfer_expert_wifi_band_24">2.4 GHz</string>
+    <string name="transfer_expert_wifi_band_5">5 GHz</string>
+    <string name="transfer_expert_medium_bluetooth">Bluetooth</string>
+    <string name="transfer_expert_medium_wifi_hotspot">Wi-Fi ホットスポット</string>
+    <string name="transfer_expert_medium_ble">Bluetooth LE</string>
+    <string name="transfer_expert_medium_wifi_lan">Wi-Fi LAN</string>
+    <string name="transfer_expert_medium_wifi_aware">Wi-Fi Aware</string>
+    <string name="transfer_expert_medium_wifi_direct">Wi-Fi Direct</string>
+    <string name="transfer_expert_medium_web_rtc">WebRTC</string>
+    <string name="transfer_expert_medium_ble_l2cap">Bluetooth LE L2CAP</string>
+
+    <!-- Save-location settings (#42). -->
+    <string name="main_save_location_pick">フォルダを選択</string>
+    <string name="main_save_location_clear">リセット</string>
+
+    <!-- Advertised Quick Share device name (#141). -->
+    <string name="main_advertised_name_hint">端末名</string>
+    <string name="main_advertised_name_save">名前を保存</string>
+    <string name="main_advertised_name_reset">リセット</string>
+
+    <!-- Folder-send entry point (#38). -->
+    <string name="main_send_folder_button">フォルダを送信</string>
+
+    <!-- Legacy package migration banner (#145). -->
+    <string name="main_legacy_wvmg_banner_uninstall">古いバージョンを削除</string>
+
+    <!-- Battery-optimization banner (#47). -->
+    <string name="main_battery_banner_open">設定を開く</string>
+    <string name="main_battery_banner_skip">スキップ</string>
+    <string name="dialog_battery_skip_toast">設定から変更できます。</string>
+
+    <!-- Settings tab "Background activity" row. -->
+    <string name="settings_battery_open">バッテリー設定を開く</string>
+
+    <!-- Permissions onboarding (#26 + #31). -->
+    <string name="onboarding_title">アプリの権限</string>
+    <string name="onboarding_grant_button">権限を許可</string>
+    <string name="onboarding_open_settings">アプリ設定を開く</string>
+    <string name="onboarding_continue">権限なしで続行</string>
+    <string name="onboarding_continue_partial">一部の権限なしで続行</string>
+    <string name="onboarding_continue_degraded">制限モードで続行</string>
+
+    <!-- Same-Wi-Fi-network onboarding card (#85). -->
+
+    <!-- NEARBY_WIFI_DEVICES (API 33+). -->
+    <string name="permission_nearby_wifi_title">近くの Wi-Fi 端末</string>
+
+    <!-- POST_NOTIFICATIONS (API 33+). -->
+    <string name="permission_notifications_title">通知</string>
+
+    <!-- BLUETOOTH_ADVERTISE (API 31+, #31 / #121). -->
+    <string name="permission_bluetooth_advertise_title">Bluetooth 広告</string>
+
+    <!-- BLUETOOTH_SCAN (API 31+, #31). -->
+    <string name="permission_bluetooth_scan_title">近くの Bluetooth 端末</string>
+
+    <!-- BLUETOOTH_CONNECT (API 31+). -->
+    <string name="permission_bluetooth_connect_title">Bluetooth 接続</string>
+
+    <!-- ACCESS_FINE_LOCATION (legacy nearby-device discovery). -->
+    <string name="permission_legacy_nearby_location_title">近くの端末の位置情報アクセス</string>
+
+    <!-- Permission status labels. -->
+    <string name="permission_status_granted">許可済み</string>
+
+    <!-- Share-intent (#24) sender flow. -->
+    <string name="send_activity_label">互传 で送信</string>
+
+    <!-- Same-Wi-Fi-network hint card (#85). -->
+    <!-- Picker-state help link + bottom sheet content. -->
+    <string name="send_help_sheet_close">OK</string>
+
+    <string name="send_cancel">キャンセル</string>
+    <string name="send_done">完了</string>
+
+    <!-- Payload summary templates. -->
+    <string name="send_payload_single_file">ファイル 1 件</string>
+    <string name="send_payload_multiple_files">ファイル %1$d 件</string>
+
+    <!-- Connection-phase labels. -->
+    <string name="send_phase_connecting">接続中…</string>
+    <string name="send_phase_handshaking">安全にペアリング中…</string>
+    <string name="send_phase_awaiting_acceptance">受信側の承諾を待っています</string>
+    <string name="send_phase_sending">送信中</string>
+    <string name="send_phase_completed">送信が完了しました</string>
+    <string name="send_phase_rejected">受信側が転送を拒否しました</string>
+    <!-- Named-receiver variant of the rejection terminal. -->
+    <string name="send_phase_rejected_by_named">%1$s がファイル転送を拒否しました</string>
+    <string name="send_phase_cancelled">転送がキャンセルされました</string>
+    <string name="send_phase_failed">転送に失敗しました</string>
+
+    <!-- Status-panel messages. -->
+    <string name="send_status_target">送信先: %1$s</string>
+    <string name="send_status_failure_reason">理由: %1$s</string>
+    <string name="send_status_retrying_route">%1$s で再試行中…</string>
+
+    <!-- Rate + ETA suffixes. -->
+    <string name="send_status_eta">残り %1$s</string>
+    <string name="send_status_duration_few_seconds">1 秒未満</string>
+    <string name="send_status_duration_seconds">%1$d 秒</string>
+    <string name="send_status_duration_about_minutes">約 %1$d 分</string>
+    <string name="send_status_duration_about_hours">約 %1$d 時間</string>
+
+    <!-- Shake-to-report bug-report flow (#162). -->
+    <string name="bug_report_confirm_title">バグを報告しますか？</string>
+    <string name="bug_report_confirm_yes">はい</string>
+    <string name="bug_report_confirm_no">いいえ</string>
+    <string name="bug_report_collecting">バグ報告を準備中…</string>
+    <string name="bug_report_collect_failed">バグ報告を準備できませんでした: %1$s</string>
+    <string name="bug_report_save_cancelled">バグ報告の保存がキャンセルされました。</string>
+    <string name="bug_report_save_failed">バグ報告を保存できませんでした: %1$s</string>
+    <string name="bug_report_saved_title">バグ報告を保存しました</string>
+    <string name="bug_report_saved_open_issue">GitHub のイシューを開く</string>
+    <string name="bug_report_saved_dismiss">閉じる</string>
+    <string name="bug_report_issue_chooser">アプリで開く</string>
+    <string name="bug_report_issue_unavailable">GitHub を開けるブラウザや対応アプリがありません。</string>
+
+    <!-- QR-code (#20 + #84) screen. -->
+    <string name="show_qr_image_description">互传 ペアリング URL の QR コード</string>
+    <string name="show_qr_done">完了</string>
+    <string name="show_qr_close">閉じる</string>
+    <string name="show_qr_copy_link">リンクをコピー</string>
+    <string name="show_qr_link_copied">リンクをコピーしました</string>
+
+    <!-- Consent trampoline (#22). -->
+    <string name="consent_activity_label">受信リクエスト</string>
+    <!-- Short header above the 4-digit confirmation PIN. -->
+    <string name="consent_pin_label">PIN</string>
+    <string name="consent_files_label">受信するファイル</string>
+    <string name="consent_button_accept">承諾</string>
+    <string name="consent_button_reject">拒否</string>
+    <!-- Type-specific consent title templates. %1$s is the sender
+         device name. -->
+    <!-- Per-item rows: name on one line, size on the next. -->
+    <string name="consent_file_line">%1$s\n%2$s</string>
+    <string name="consent_text_line_with_title">%1$s\n%2$s</string>
+
+    <!-- Post-Accept consent flow states. -->
+    <string name="consent_state_completed">転送が完了しました</string>
+    <string name="consent_state_failed">転送に失敗しました</string>
+    <string name="consent_state_view_image">画像を表示</string>
+    <string name="consent_state_close">閉じる</string>
+
+    <!-- Quick Settings tile. `qs_tile_label` ("Bada") is a proper noun
+         and intentionally NOT overridden here. -->
+    <string name="qs_tile_subtitle_on">検出可能</string>
+    <string name="qs_tile_subtitle_off">オフ</string>
+    <string name="qs_tile_content_desc_on">近くの端末から 互传 を検出できます</string>
+    <string name="qs_tile_content_desc_off">互传 を検出できません</string>
+
+    <!-- Settings tab "全画面の受信通知" row + first-launch dialog (Android 14+). -->
+    <string name="settings_fsi_open">通知設定を開く</string>
+    <string name="fsi_dialog_skip_toast">設定から変更できます。</string>
+
+    <!-- Locale parity backfill: Name Card (#251), receive-waiting sheet,
+         NFC tap-to-share settings, empty-state radio hints, consent style,
+         update checker, and credits. Keys mirror values/strings.xml. -->
+    <string name="credit_section_developer">開発</string>
+    <string name="credit_section_polisher">磨き上げ</string>
+    <string name="credit_section_qa">QA</string>
+    <string name="credit_section_thanks">スペシャルサンクス</string>
+    <string name="settings_nfc_diagnostics_title">NFC タップ診断を表示</string>
+    <string name="settings_nfc_title">NFC タップ共有</string>
+    <string name="settings_nfc_mode_sheet">受信シートを開いている間のみ</string>
+    <string name="settings_nfc_mode_foreground">アプリを開いている間</string>
+    <string name="settings_consent_style_title">受信画面のスタイル</string>
+    <string name="settings_consent_style_recolored">色付きボタン</string>
+    <string name="settings_consent_style_bridge">ブリッジカードスタイル</string>
+    <string name="settings_consent_style_sheet">ボトムシートのみ</string>
+    <string name="send_bluetooth_off_banner_action">オンにする</string>
+    <string name="nfc_tap_hce_service_description">互传 タップ共有</string>
+    <string name="nfc_hce_service_description">互传 NFC リンク</string>
+    <string name="nfc_namecard_hce_service_description">互传 ネームカード</string>
+    <string name="settings_name_card_row_title">ネームカード</string>
+    <string name="name_card_activity_label">ネームカード</string>
+    <string name="name_card_setup_title">マイネームカード</string>
+    <string name="name_card_field_name">名前</string>
+    <string name="name_card_field_phone">電話番号</string>
+    <string name="name_card_field_email">メール</string>
+    <string name="name_card_use_phone_info">端末の情報を使う</string>
+    <string name="name_card_save">保存</string>
+    <string name="name_card_saved">ネームカードを保存しました</string>
+    <string name="name_card_clear">クリア</string>
+    <string name="name_card_cleared">ネームカードをクリアしました</string>
+    <string name="name_card_save_empty">先に名前・電話番号・メールのいずれかを入力してください</string>
+    <string name="name_card_choose_share">共有する情報を選択</string>
+    <string name="name_card_choose_share_title">共有する情報を選択</string>
+    <string name="name_card_share_saved">共有する情報を保存しました</string>
+    <string name="name_card_transfer_connecting">接続中…</string>
+    <string name="name_card_transfer_failed">接続できませんでした</string>
+    <string name="name_card_transfer_share">共有</string>
+    <string name="name_card_transfer_receive_only">受け取りのみ</string>
+    <string name="name_card_transfer_save">保存</string>
+    <string name="name_card_transfer_done">完了</string>
+    <string name="name_card_transfer_waiting">待機中…</string>
+    <string name="name_card_transfer_no_response">応答なし</string>
+    <string name="name_card_consent_channel">ネームカードの同意</string>
+    <string name="name_card_exchange_channel">ネームカード交換</string>
+
+    <!-- Settings > Theme (app theme picker). -->
+    <string name="settings_theme_title">テーマ</string>
+    <string name="settings_wallpaper_colors_title">壁紙の色</string>
+</resources>

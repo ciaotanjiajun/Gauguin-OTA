@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="316" viewBox="0 0 512 316">
+  <title>互传 Huchuan 双箭头字形</title>
+  <g fill="#625B71">
+    <path d="M24,45 L356,45 L356,6 L504,76 L356,146 L356,107 L24,107 Z"/>
+    <path d="M488,271 L156,271 L156,310 L8,240 L156,170 L156,209 L488,209 Z"/>
+  </g>
+</svg>

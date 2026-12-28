@@ -1,0 +1,727 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index d1e9801..0bfb274 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -13,7 +13,7 @@ android {
+     compileSdk = 36
+ 
+     defaultConfig {
+-        applicationId = "moe.reimu.catshare"
++        applicationId = "com.android.catshare"
+         minSdk = 29
+         targetSdk = 36
+         versionCode = 7
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index 40154c7..c2cd206 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -43,6 +43,7 @@
+     <uses-permission
+         android:name="android.permission.LOCAL_MAC_ADDRESS"
+         tools:ignore="ProtectedPermissions" />
++    <uses-permission android:name="dev.bluehouse.bada.permission.CONTROL_RECEIVER" />
+ 
+     <permission
+         android:name="${applicationId}.INTERNAL_BROADCASTS"
+@@ -118,17 +119,6 @@
+             android:exported="false"
+             android:foregroundServiceType="dataSync" />
+ 
+-        <activity
+-            android:name=".MainActivity"
+-            android:exported="true"
+-            android:theme="@style/Theme.CatShare">
+-            <intent-filter>
+-                <action android:name="android.intent.action.MAIN" />
+-
+-                <category android:name="android.intent.category.LAUNCHER" />
+-            </intent-filter>
+-        </activity>
+-
+         <provider
+             android:name="rikka.shizuku.ShizukuProvider"
+             android:authorities="${applicationId}.shizuku"
+diff --git a/app/src/main/java/moe/reimu/catshare/AppSettings.kt b/app/src/main/java/moe/reimu/catshare/AppSettings.kt
+index 15a46f9..ab6d332 100644
+--- a/app/src/main/java/moe/reimu/catshare/AppSettings.kt
++++ b/app/src/main/java/moe/reimu/catshare/AppSettings.kt
+@@ -1,20 +1,17 @@
+ package moe.reimu.catshare
+ 
++import android.bluetooth.BluetoothManager
+ import android.content.Context
+ import android.content.SharedPreferences
++import android.os.Build
++import android.provider.Settings
+ import androidx.core.content.edit
+ 
+ class AppSettings(private val context: Context) {
+     private val prefs: SharedPreferences = context.getSharedPreferences("app", Context.MODE_PRIVATE)
+ 
+-    var deviceName: String
+-        get() = prefs.getString(
+-            "deviceName",
+-            context.getString(R.string.device_name_default_value)
+-        )!!
+-        set(value) {
+-            prefs.edit { putString("deviceName", value) }
+-        }
++    val deviceName: String
++        get() = getSystemDeviceName(context)
+ 
+     var manualMacAddress: String
+         get() = prefs.getString("manualMacAddress", "")?.takeIf { it.isNotBlank() } ?: ""
+@@ -36,6 +33,19 @@ class AppSettings(private val context: Context) {
+         }
+ 
+     companion object {
++        fun getSystemDeviceName(context: Context): String {
++            val resolver = context.contentResolver
++            val candidates = sequenceOf(
++                runCatching { Settings.Global.getString(resolver, "device_name") }.getOrNull(),
++                runCatching { Settings.Secure.getString(resolver, "bluetooth_name") }.getOrNull(),
++                runCatching {
++                    context.getSystemService(BluetoothManager::class.java)?.adapter?.name
++                }.getOrNull(),
++                Build.MODEL,
++            )
++            return candidates.firstOrNull { !it.isNullOrBlank() } ?: "Android"
++        }
++
+         fun normalizeMacAddress(value: String?): String? {
+             if (value == null) {
+                 return null
+diff --git a/app/src/main/java/moe/reimu/catshare/MainActivity.kt b/app/src/main/java/moe/reimu/catshare/MainActivity.kt
+deleted file mode 100644
+index c51c1a3..0000000
+--- a/app/src/main/java/moe/reimu/catshare/MainActivity.kt
++++ /dev/null
+@@ -1,375 +0,0 @@
+-package moe.reimu.catshare
+-
+-import android.Manifest
+-import android.content.BroadcastReceiver
+-import android.content.Context
+-import android.content.Intent
+-import android.content.IntentFilter
+-import android.content.pm.PackageManager
+-import android.net.Uri
+-import android.os.Build
+-import android.os.Bundle
+-import android.util.Log
+-import android.widget.Toast
+-import androidx.activity.ComponentActivity
+-import androidx.activity.compose.rememberLauncherForActivityResult
+-import androidx.activity.compose.setContent
+-import androidx.activity.enableEdgeToEdge
+-import androidx.activity.result.contract.ActivityResultContract
+-import androidx.activity.result.launch
+-import androidx.compose.foundation.layout.Arrangement
+-import androidx.compose.foundation.layout.Column
+-import androidx.compose.foundation.layout.PaddingValues
+-import androidx.compose.foundation.layout.Row
+-import androidx.compose.foundation.layout.Spacer
+-import androidx.compose.foundation.layout.padding
+-import androidx.compose.foundation.layout.size
+-import androidx.compose.foundation.lazy.LazyColumn
+-import androidx.compose.foundation.lazy.rememberLazyListState
+-import androidx.compose.material.icons.Icons
+-import androidx.compose.material.icons.filled.Settings
+-import androidx.compose.material.icons.filled.Share
+-import androidx.compose.material3.ExperimentalMaterial3Api
+-import androidx.compose.material3.Icon
+-import androidx.compose.material3.IconButton
+-import androidx.compose.material3.MaterialTheme
+-import androidx.compose.material3.Scaffold
+-import androidx.compose.material3.Switch
+-import androidx.compose.material3.Text
+-import androidx.compose.material3.TopAppBar
+-import androidx.compose.runtime.Composable
+-import androidx.compose.runtime.DisposableEffect
+-import androidx.compose.runtime.getValue
+-import androidx.compose.runtime.mutableStateOf
+-import androidx.compose.runtime.remember
+-import androidx.compose.runtime.setValue
+-import androidx.compose.ui.Alignment
+-import androidx.compose.ui.Modifier
+-import androidx.compose.ui.graphics.vector.ImageVector
+-import androidx.compose.ui.platform.LocalContext
+-import androidx.compose.ui.res.stringResource
+-import androidx.compose.ui.res.vectorResource
+-import androidx.compose.ui.unit.dp
+-import androidx.core.content.ContextCompat
+-import moe.reimu.catshare.services.GattServerService
+-import moe.reimu.catshare.ui.DefaultCard
+-import moe.reimu.catshare.ui.theme.CatShareTheme
+-import moe.reimu.catshare.utils.ServiceState
+-import moe.reimu.catshare.utils.TAG
+-import moe.reimu.catshare.utils.registerInternalBroadcastReceiver
+-import rikka.shizuku.Shizuku
+-import java.util.ArrayList
+-
+-class MainActivity : ComponentActivity() {
+-    override fun onCreate(savedInstanceState: Bundle?) {
+-        super.onCreate(savedInstanceState)
+-
+-        checkAndRequestPermissions()
+-
+-        enableEdgeToEdge()
+-        setContent {
+-            CatShareTheme {
+-                MainActivityContent()
+-            }
+-        }
+-    }
+-
+-    private fun checkAndRequestPermissions() {
+-        val permissionsToRequest = mutableListOf<String>()
+-
+-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
+-                this, Manifest.permission.NEARBY_WIFI_DEVICES
+-            ) != PackageManager.PERMISSION_GRANTED
+-        ) {
+-            permissionsToRequest.add(Manifest.permission.NEARBY_WIFI_DEVICES)
+-        }
+-
+-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
+-                this, Manifest.permission.POST_NOTIFICATIONS
+-            ) != PackageManager.PERMISSION_GRANTED
+-        ) {
+-            permissionsToRequest.add(Manifest.permission.POST_NOTIFICATIONS)
+-        }
+-
+-        if (Build.VERSION.SDK_INT <= 32 && ContextCompat.checkSelfPermission(
+-                this, Manifest.permission.ACCESS_FINE_LOCATION
+-            ) != PackageManager.PERMISSION_GRANTED
+-        ) {
+-            permissionsToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION)
+-        }
+-
+-        if (Build.VERSION.SDK_INT >= 31) {
+-            for (perm in listOf(
+-                Manifest.permission.BLUETOOTH_ADVERTISE,
+-                Manifest.permission.BLUETOOTH_SCAN,
+-                Manifest.permission.BLUETOOTH_CONNECT
+-            )) {
+-                if (ContextCompat.checkSelfPermission(
+-                        this, perm
+-                    ) != PackageManager.PERMISSION_GRANTED
+-                ) {
+-                    permissionsToRequest.add(perm)
+-                }
+-            }
+-        }
+-
+-        if (permissionsToRequest.isNotEmpty()) {
+-            requestPermissions(permissionsToRequest.toTypedArray(), 0)
+-        }
+-    }
+-
+-    override fun onRequestPermissionsResult(
+-        requestCode: Int, permissions: Array<out String>, grantResults: IntArray, deviceId: Int
+-    ) {
+-        for ((name, status) in permissions.zip(grantResults.toList())) {
+-            if (status == PackageManager.PERMISSION_GRANTED) {
+-                continue
+-            }
+-
+-            Toast.makeText(this, "$name not granted", Toast.LENGTH_LONG).show()
+-            finish()
+-
+-            return
+-        }
+-    }
+-}
+-
+-@OptIn(ExperimentalMaterial3Api::class)
+-@Composable
+-fun MainActivityContent() {
+-    var checked by remember { mutableStateOf(false) }
+-    val listState = rememberLazyListState()
+-
+-    val context = LocalContext.current
+-    DisposableEffect(context) {
+-        val receiver = object : BroadcastReceiver() {
+-            override fun onReceive(context: Context, intent: Intent) {
+-                if (intent.action == ServiceState.ACTION_UPDATE_RECEIVER_STATE) {
+-                    checked = intent.getBooleanExtra("isRunning", false)
+-                }
+-            }
+-        }
+-
+-        context.registerInternalBroadcastReceiver(
+-            receiver,
+-            IntentFilter(ServiceState.ACTION_UPDATE_RECEIVER_STATE),
+-        )
+-        context.sendBroadcast(ServiceState.getQueryIntent())
+-
+-        onDispose {
+-            context.unregisterReceiver(receiver)
+-        }
+-    }
+-
+-    val localMacAddressGranted = remember {
+-        context.checkSelfPermission("android.permission.LOCAL_MAC_ADDRESS") == PackageManager.PERMISSION_GRANTED
+-    }
+-
+-    var shizukuGranted by remember {
+-        mutableStateOf(false)
+-    }
+-
+-    var shizukuAvailable by remember {
+-        mutableStateOf(false)
+-    }
+-
+-    DisposableEffect(Unit) {
+-        val permissionListener = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
+-            Log.d(TAG, "Shizuku grant result: $grantResult")
+-            shizukuGranted = grantResult == PackageManager.PERMISSION_GRANTED
+-        }
+-
+-        val binderRecvListener = Shizuku.OnBinderReceivedListener {
+-            shizukuAvailable = true
+-            shizukuGranted = Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+-        }
+-
+-        val binderDeadReceiver = Shizuku.OnBinderDeadListener {
+-            shizukuAvailable = false
+-        }
+-
+-        Shizuku.addRequestPermissionResultListener(permissionListener)
+-        Shizuku.addBinderReceivedListenerSticky(binderRecvListener)
+-        Shizuku.addBinderDeadListener(binderDeadReceiver)
+-
+-        onDispose {
+-            Shizuku.removeRequestPermissionResultListener(permissionListener)
+-            Shizuku.removeBinderReceivedListener(binderRecvListener)
+-            Shizuku.removeBinderDeadListener(binderDeadReceiver)
+-        }
+-    }
+-
+-    val pickFilesLauncher = rememberLauncherForActivityResult(ChooseFilesContract()) { pickedUris ->
+-        if (pickedUris.isNotEmpty()) {
+-            val intent = Intent(context, ShareActivity::class.java)
+-                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(pickedUris))
+-            context.startActivity(intent)
+-        }
+-    }
+-
+-    Scaffold(topBar = {
+-        TopAppBar(title = { Text(text = stringResource(R.string.app_name)) }, actions = {
+-            IconButton(onClick = {
+-                context.startActivity(Intent(context, SettingsActivity::class.java))
+-            }) {
+-                Icon(
+-                    imageVector = Icons.Filled.Settings,
+-                    contentDescription = stringResource(R.string.title_activity_settings)
+-                )
+-            }
+-        })
+-    }) { innerPadding ->
+-        LazyColumn(
+-            modifier = Modifier.padding(innerPadding),
+-            state = listState,
+-            verticalArrangement = Arrangement.spacedBy(8.dp),
+-            contentPadding = PaddingValues(horizontal = 16.dp),
+-        ) {
+-            item {
+-                DefaultCard(onClick = {
+-                    pickFilesLauncher.launch()
+-                }) {
+-                    Row(
+-                        modifier = Modifier.padding(16.dp),
+-                        verticalAlignment = Alignment.CenterVertically
+-                    ) {
+-                        MyIcon(Icons.Filled.Share)
+-                        Column {
+-                            Text(
+-                                text = stringResource(R.string.send),
+-                                style = MaterialTheme.typography.titleMedium,
+-                            )
+-                            Text(
+-                                text = stringResource(R.string.send_desc),
+-                            )
+-                        }
+-                    }
+-                }
+-
+-            }
+-            item {
+-                DefaultCard {
+-                    Row(
+-                        modifier = Modifier.padding(16.dp),
+-                        verticalAlignment = Alignment.CenterVertically
+-                    ) {
+-                        MyIcon(ImageVector.vectorResource(R.drawable.ic_bluetooth_searching))
+-                        Column(modifier = Modifier.weight(1f)) {
+-                            Text(
+-                                text = stringResource(R.string.discoverable),
+-                                style = MaterialTheme.typography.titleMedium,
+-                            )
+-                            Text(
+-                                text = stringResource(R.string.discoverable_desc),
+-                            )
+-                        }
+-                        Switch(checked = checked, onCheckedChange = {
+-                            if (it) {
+-                                GattServerService.start(context)
+-                            } else {
+-                                GattServerService.stop(context)
+-                            }
+-                        }, modifier = Modifier.padding(start = 8.dp))
+-                    }
+-                }
+-            }
+-
+-            if (!localMacAddressGranted) {
+-                item {
+-                    DefaultCard(onClick = {
+-                        if (!shizukuGranted) {
+-                            try {
+-                                Shizuku.requestPermission(0)
+-                            } catch (e: Throwable) {
+-                                e.printStackTrace()
+-                            }
+-                        }
+-                    }) {
+-                        Row(
+-                            modifier = Modifier.padding(16.dp),
+-                            verticalAlignment = Alignment.CenterVertically
+-                        ) {
+-                            MyIcon(
+-                                if (shizukuAvailable && shizukuGranted) {
+-                                    ImageVector.vectorResource(R.drawable.ic_done)
+-                                } else {
+-                                    ImageVector.vectorResource(R.drawable.ic_close)
+-                                }
+-                            )
+-                            Column {
+-                                Text(
+-                                    text = stringResource(
+-                                        if (shizukuAvailable) {
+-                                            if (shizukuGranted) {
+-                                                R.string.shizuku_available
+-                                            } else {
+-                                                R.string.shizuku_not_granted
+-                                            }
+-                                        } else {
+-                                            R.string.shizuku_unavailable
+-                                        }
+-                                    ),
+-                                    style = MaterialTheme.typography.titleMedium,
+-                                )
+-                                Text(
+-                                    text = stringResource(R.string.shizuku_desc),
+-                                )
+-                            }
+-                        }
+-                    }
+-                }
+-            }
+-        }
+-    }
+-}
+-
+-
+-class ChooseFilesContract : ActivityResultContract<Void?, List<Uri>>() {
+-    override fun createIntent(context: Context, input: Void?): Intent {
+-        val cf = Intent(Intent.ACTION_GET_CONTENT)
+-            .setType("*/*")
+-            .addCategory(Intent.CATEGORY_OPENABLE)
+-            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+-        return Intent.createChooser(cf, context.getString(R.string.choose_files))
+-    }
+-
+-    override fun getSynchronousResult(
+-        context: Context,
+-        input: Void?
+-    ): SynchronousResult<List<Uri>>? =
+-        null
+-
+-    override fun parseResult(resultCode: Int, intent: Intent?): List<Uri> {
+-        if (intent == null) {
+-            return emptyList()
+-        }
+-
+-        val ret = mutableListOf<Uri>()
+-
+-        val clipData = intent.clipData
+-        if (clipData != null) {
+-            for (i in 0..<clipData.itemCount) {
+-                clipData.getItemAt(i).uri?.let {
+-                    ret.add(it)
+-                }
+-            }
+-        } else {
+-            intent.data?.let {
+-                ret.add(it)
+-            }
+-        }
+-
+-        return ret
+-    }
+-}
+-
+-@Composable
+-fun MyIcon(imageVector: ImageVector) {
+-    Icon(
+-        imageVector = imageVector,
+-        contentDescription = null,
+-        modifier = Modifier
+-            .size(48.dp)
+-            .padding(end = 16.dp),
+-    )
+-}
+\ No newline at end of file
+diff --git a/app/src/main/java/moe/reimu/catshare/SettingsActivity.kt b/app/src/main/java/moe/reimu/catshare/SettingsActivity.kt
+index 608576d..47bd964 100644
+--- a/app/src/main/java/moe/reimu/catshare/SettingsActivity.kt
++++ b/app/src/main/java/moe/reimu/catshare/SettingsActivity.kt
+@@ -64,10 +64,6 @@ fun SettingsActivityContent() {
+     val context = LocalContext.current
+     val settings = remember(activity) { AppSettings(context) }
+ 
+-    var deviceNameValue by remember {
+-        mutableStateOf(settings.deviceName)
+-    }
+-
+     var manualMacValue by remember {
+         mutableStateOf(settings.manualMacAddress)
+     }
+@@ -87,11 +83,6 @@ fun SettingsActivityContent() {
+             title = { Text(text = stringResource(R.string.title_activity_settings)) },
+             actions = {
+                 IconButton(onClick = {
+-                    val nameValue = deviceNameValue
+-                    if (nameValue.isNotBlank()) {
+-                        settings.deviceName = nameValue
+-                    }
+-
+                     val normalizedManualMac = AppSettings.normalizeMacAddress(manualMacValue)
+                     if (manualMacValue.isNotBlank() && normalizedManualMac == null) {
+                         Toast.makeText(
+@@ -122,18 +113,6 @@ fun SettingsActivityContent() {
+             verticalArrangement = Arrangement.spacedBy(8.dp),
+             contentPadding = PaddingValues(horizontal = 16.dp),
+         ) {
+-            item {
+-                DefaultCard {
+-                    Column(modifier = Modifier.padding(16.dp)) {
+-                        OutlinedTextField(
+-                            value = deviceNameValue,
+-                            onValueChange = { deviceNameValue = it },
+-                            label = { Text(stringResource(R.string.device_name)) },
+-                            modifier = Modifier.fillMaxWidth()
+-                        )
+-                    }
+-                }
+-            }
+             item {
+                 DefaultCard {
+                     Column(modifier = Modifier.padding(16.dp)) {
+diff --git a/app/src/main/java/moe/reimu/catshare/ShareActivity.kt b/app/src/main/java/moe/reimu/catshare/ShareActivity.kt
+index 6bd7abd..1c2fa7d 100644
+--- a/app/src/main/java/moe/reimu/catshare/ShareActivity.kt
++++ b/app/src/main/java/moe/reimu/catshare/ShareActivity.kt
+@@ -22,6 +22,7 @@ import android.widget.Toast
+ import androidx.activity.ComponentActivity
+ import androidx.activity.compose.setContent
+ import androidx.activity.enableEdgeToEdge
++import androidx.activity.result.contract.ActivityResultContracts
+ import androidx.compose.foundation.layout.Arrangement
+ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.PaddingValues
+@@ -62,15 +63,35 @@ import moe.reimu.catshare.utils.DeviceUtils
+ import moe.reimu.catshare.utils.NotificationUtils
+ import moe.reimu.catshare.utils.ShizukuUtils
+ import moe.reimu.catshare.utils.TAG
++import moe.reimu.catshare.utils.getMissingCatShareRuntimePermissions
+ import java.nio.ByteBuffer
+ import kotlin.random.Random
+ 
+ class ShareActivity : ComponentActivity() {
+     private lateinit var bluetoothManager: BluetoothManager
+ 
++    private val permissionLauncher = registerForActivityResult(
++        ActivityResultContracts.RequestMultiplePermissions()
++    ) { results ->
++        if (results.values.all { it }) {
++            startShareFlow()
++        } else {
++            Toast.makeText(this, R.string.permission_denied, Toast.LENGTH_SHORT).show()
++            finish()
++        }
++    }
++
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
++        val missing = getMissingCatShareRuntimePermissions()
++        if (missing.isNotEmpty()) {
++            permissionLauncher.launch(missing.toTypedArray())
++        } else {
++            startShareFlow()
++        }
++    }
+ 
++    private fun startShareFlow() {
+         bluetoothManager = getSystemService(BluetoothManager::class.java)
+         val adapter = bluetoothManager.adapter
+         if (adapter == null || !adapter.isEnabled) {
+diff --git a/app/src/main/java/moe/reimu/catshare/StartReceiverActivity.kt b/app/src/main/java/moe/reimu/catshare/StartReceiverActivity.kt
+index dba2f2f..d1edcaf 100644
+--- a/app/src/main/java/moe/reimu/catshare/StartReceiverActivity.kt
++++ b/app/src/main/java/moe/reimu/catshare/StartReceiverActivity.kt
+@@ -4,20 +4,56 @@ import android.content.Context
+ import android.content.Intent
+ import android.os.Bundle
+ import android.widget.Toast
++import androidx.activity.result.contract.ActivityResultContracts
+ import androidx.appcompat.app.AppCompatActivity
+ import moe.reimu.catshare.services.GattServerService
++import moe.reimu.catshare.utils.getMissingCatShareRuntimePermissions
+ 
+ class StartReceiverActivity : AppCompatActivity() {
++    private val permissionLauncher = registerForActivityResult(
++        ActivityResultContracts.RequestMultiplePermissions()
++    ) { results ->
++        if (results.values.all { it }) {
++            handleIntent()
++        } else {
++            Toast.makeText(this, R.string.permission_denied, Toast.LENGTH_SHORT).show()
++            finish()
++        }
++    }
++
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
++        val missing = getMissingCatShareRuntimePermissions()
++        if (missing.isNotEmpty()) {
++            permissionLauncher.launch(missing.toTypedArray())
++        } else {
++            handleIntent()
++        }
++    }
+ 
+-        if (intent.getBooleanExtra("shouldStop", false)) {
++    private fun handleIntent() {
++        val shouldStop = intent.getBooleanExtra("shouldStop", false)
++        if (shouldStop) {
+             stopService(GattServerService.getIntent(this))
+             Toast.makeText(this, R.string.receiver_stopped, Toast.LENGTH_SHORT).show()
+         } else {
+             startService(GattServerService.getIntent(this))
+             Toast.makeText(this, R.string.receiver_started, Toast.LENGTH_SHORT).show()
+         }
++        // 同步启停内置 Quick Share（Bada）接收端；两应用同签名，受 signature 权限保护。
++        try {
++            val bridge = Intent().apply {
++                setClassName(
++                    "dev.bluehouse.bada",
++                    "dev.bluehouse.bada.tile.QuickShareBridgeActivity"
++                )
++                putExtra("enable", !shouldStop)
++                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
++            }
++            startActivity(bridge)
++        } catch (_: Throwable) {
++            // Bada 未安装时忽略，不影响互传联盟接收。
++        }
+ 
+         finish()
+     }
+@@ -29,4 +65,4 @@ class StartReceiverActivity : AppCompatActivity() {
+             }
+         }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/app/src/main/java/moe/reimu/catshare/utils/PermissionUtils.kt b/app/src/main/java/moe/reimu/catshare/utils/PermissionUtils.kt
+index 6fe1ce0..dab826d 100644
+--- a/app/src/main/java/moe/reimu/catshare/utils/PermissionUtils.kt
++++ b/app/src/main/java/moe/reimu/catshare/utils/PermissionUtils.kt
+@@ -70,4 +70,25 @@ fun getReceiverFlags(): Int {
+     } else {
+         0
+     }
+-}
+\ No newline at end of file
++}
++
++fun Context.getMissingCatShareRuntimePermissions(): List<String> {
++    val permissions = mutableListOf<String>()
++    if (Build.VERSION.SDK_INT >= 31) {
++        permissions += listOf(
++            Manifest.permission.BLUETOOTH_ADVERTISE,
++            Manifest.permission.BLUETOOTH_SCAN,
++            Manifest.permission.BLUETOOTH_CONNECT,
++        )
++    }
++    if (Build.VERSION.SDK_INT >= 33) {
++        permissions += Manifest.permission.NEARBY_WIFI_DEVICES
++        permissions += Manifest.permission.POST_NOTIFICATIONS
++    }
++    if (Build.VERSION.SDK_INT <= 32) {
++        permissions += Manifest.permission.ACCESS_FINE_LOCATION
++    }
++    return permissions.filter {
++        ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
++    }
++}
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+index e3f1955..a45273a 100644
+--- a/app/src/main/res/values-zh-rCN/strings.xml
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="send">发送</string>
++    <string name="send">通过互传发送（互传联盟）</string>
+     <string name="discoverable">可见</string>
+     <string name="discoverable_desc">其他用户可向您发送文件</string>
+     <string name="send_desc">选择文件或照片</string>
+@@ -22,7 +22,7 @@
+         <item quantity="other">传输中断，接收到 %d 个文件，点击查看</item>
+     </plurals>
+     <string name="stop">停止</string>
+-    <string name="noti_receiver_title">CatShare 接收服务</string>
++    <string name="noti_receiver_title">互传</string>
+     <string name="bluetooth_disabled">蓝牙已关闭或不可用</string>
+     <string name="receiving">正在接收</string>
+     <string name="recv_ok">接收完成</string>
+@@ -67,4 +67,5 @@
+     <string name="cancelled_by_user_remote">传输已被对端设备取消</string>
+     <string name="wifi_disabled">WiFi 已关闭或不可用</string>
+     <string name="auto_accept_name">自动接收</string>
++    <string name="permission_denied">权限被拒绝</string>
+ </resources>
+\ No newline at end of file
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 66a5109..b805cf2 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1,6 +1,6 @@
+ <resources>
+-    <string name="app_name" translatable="false">CatShare</string>
+-    <string name="send">Send</string>
++    <string name="app_name" translatable="false">互传</string>
++    <string name="send">Share via 互传 (互传联盟)</string>
+     <string name="discoverable">Discoverable</string>
+     <string name="discoverable_desc">Others may send files to you</string>
+     <string name="send_desc">Choose files and photos</string>
+@@ -25,7 +25,7 @@
+         <item quantity="other">Received %d files before interruption, tap to view</item>
+     </plurals>
+     <string name="stop">Stop</string>
+-    <string name="noti_receiver_title">CatShare Receiver Service</string>
++    <string name="noti_receiver_title">互传</string>
+     <string name="bluetooth_disabled">Bluetooth is disabled or unavailable</string>
+     <string name="receiving">Receiving</string>
+     <string name="recv_ok">Received completed</string>
+@@ -70,4 +70,5 @@
+     <string name="cancelled_by_user_remote">Transmission has been cancelled by remote device</string>
+     <string name="wifi_disabled">WiFi is disabled or unavailable</string>
+     <string name="auto_accept_name">Automatic Accept</string>
++    <string name="permission_denied">Permission denied</string>
+ </resources>
+\ No newline at end of file

@@ -2,6 +2,8 @@
 
 小米 gauguin「Redmi Note 9 Pro 5G | Mi 10i 5G」的 LineageOS 24.0 系统包。
 
+互传 Huchuan 的源码、图标资源与系统补丁归档在 [`huchuan/`](huchuan/README.md)。
+
 **20261216 已实测**「基础改造与 OTA 流程」：系统内更新「Updater」OTA 安装正常，ViPER4Android 驱动识别正常「已替换原版 AudioFX」。**20261223 最新修订待真机复验**：互传 `20261220.07` 删除主界面全部说明小字与页脚「仅保留标题、设备名、状态行、协议标签、发送两卡、接收、可见性「始终可见 \| 10 分钟」与更多设置两开关及权限提示」；原生通知小图标修复 2026-12-24 三次返工「`skipGlyph` 收紧为仅普通 `TYPE_BITMAP` / `TYPE_RESOURCE` 且非 `AdaptiveIconDrawable` 包装图标；`AdaptiveIconDrawable` 透明底单色前景直接输出前景位图 `path=adaptiveGlyph`；日志增加 `drawable` 类型」。无需 root，刷入后可直接使用系统自带更新 OTA。最新修订已移除 Pixel 10 Pro 机型/指纹伪装、把原生音乐应用 Twelve 换成了自研 Flutter 播放器「最新稳定版 2026.12.19」、把互传改为系统内置组件、**移除内置 Gemini「改由用户作为普通应用自行安装，只内置 Google App」**，并加入 Google App 默认助手 overlay 与录音/通知权限预授。**系统内置「互传」把互传联盟「CatShare」与谷歌互传「Quick Share | Bada」两套协议源码融合为唯一系统组件** `/priv-app/Huchuan/Huchuan.apk`，主界面与设置页改为本项目用 Flutter 自研实现，采用 Material 3 + 系统 Monet 壁纸动态取色「Android 12+ 读取系统动态调色板，无渐变扁平品牌图标」，参考小米 | OPPO | vivo | 三星互传提供可见性时长、保持屏幕常亮、传输详情等设置项「设备名称只在主界面展示系统名称，不再提供不可改的只读设置行」，并按 LineageOS 内置应用方式加入电池优化白名单与完整运行时权限预授；系统分享面板只保留一个「通过互传发送」入口，附近设备列表自动识别并合并两套协议、同名设备优先谷歌互传；唯一 QS 磁贴「互传」一个开关同时启停两套接收端；彻底移除无意义的应用内「检查更新」「系统自签 priv-app 随 OTA 更新，签名不同也无法自更新」，互传与自研音乐统一使用同一把发布自签密钥「`CN=Rinagi`，APK v2 签名」，界面中不再出现 Quick Share | Bada 名称，应用内部包名也改为 `org.lineageos.huchuan`「不再保留旧的 `dev.bluehouse.bada`」；新增**原生内置第三方通知小图标修复**「移植 Notification Icon Fix 算法到 system_server 的 `services.jar`，不内置 root | LSPosed | Xposed」；系统显示的构建日期保持 LineageOS 原包日期「2026-12-23」。历史版本 20261216、20261209 也已按同一最新流程重建并更新 Release「未单独实测」。
 
 ## 当前版本「20261223」
@@ -147,5 +149,5 @@ adb sideload lineage-24.0-20261223-nightly-gauguin-signed.zip
 
 - 本项目与 LineageOS | microG | Google 官方无关。
 - AppMarket、CatShare、Bada 等第三方开源组件归其原作者所有；本项目仅按各自许可证使用或修改，AppMarket 使用官方原版 APK 未修改其签名或代码。
-- 构建脚本、签名密钥、素材与交接文档保存在私有仓库中，不在本公开仓库提供。
-- 本公开仓库仅保留 `README.md` 与手机 Updater 使用的 `ota.json`；第三方组件源码与补丁「CatShare MIT、Bada GPL-3.0-or-later」保存在构建项目的 `assets/catshare/`、`assets/huchuan/` 中，其中 `assets/huchuan/huchuan-system.patch` 为统一宿主「含 `:catshare` 模块、Flutter 桥接与可见性持久化修改」相对 Bada 上游的完整补丁。
+- 构建脚本、签名密钥与交接文档保存在私有仓库中，不在本公开仓库提供。
+- 本公开仓库包含 `README.md`、手机 Updater 使用的 `ota.json` 与 `huchuan/` 互传源码资源目录；`huchuan/bada/` 为统一宿主源码「含 `:catshare` 模块、Flutter 桥接与可见性持久化修改」，`huchuan/patches/` 为相对上游的补丁快照。

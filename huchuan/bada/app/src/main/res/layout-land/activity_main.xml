@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Landscape MainActivity layout. Same shell as portrait
+  (res/layout/activity_main.xml) — full-bleed ambient pulse, compact
+  toolbar, fragment container — EXCEPT the bottom navigation is lifted
+  out of the vertical stack and floated as a rounded pill in the
+  bottom-LEFT corner.
+
+  Inset handling: the pulse stays full-bleed (edge to edge). Everything
+  else lives inside an inset-aware FrameLayout (fitsSystemWindows) so the
+  toolbar AND the floating pill both start after the system safe area —
+  the pill's left edge lines up with the toolbar content rather than
+  hugging a notch/cutout, and its bottom margin floats it above the
+  gesture area.
+
+  The nav keeps id @id/main_bottom_nav and the same item styling as
+  portrait; it adds a pill-shaped active indicator
+  (Widget.Bada.BottomNav.ActiveIndicator) so the selected tab reads as a
+  capsule-in-a-capsule.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true">
+
+        <!-- Toolbar + fragment fill the safe area; no bottom-nav row. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/main_toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/app_toolbar_height"
+                android:background="@android:color/transparent"
+                android:paddingEnd="12dp"
+                android:paddingTop="@dimen/app_toolbar_padding_top"
+                android:theme="?attr/badaToolbarThemeOverlay"
+                app:popupTheme="?attr/badaToolbarPopupTheme"
+                app:title="@string/app_name"
+                app:titleCentered="false"
+                app:titleTextAppearance="?attr/badaToolbarTitleTextAppearance"
+                app:titleTextColor="?android:attr/textColorPrimary">
+
+                <!-- Home tab brand: replaces the "Bada" title text (MainActivity.applyToolbarTitle).
+                     drawable-night holds the white variant for dark mode. Toolbar folds a
+                     child's start margin into its 16dp content inset, so 24dp here puts the
+                     letters on the same 24dp edge as the content below. -->
+                <ImageView
+                    android:id="@+id/main_toolbar_wordmark"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:layout_gravity="start|center_vertical"
+                    android:layout_marginStart="24dp"
+                    android:contentDescription="@string/app_name"
+                    android:src="@drawable/ic_huchuan_brand_mark" />
+            </com.google.android.material.appbar.MaterialToolbar>
+
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/main_fragment_container"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+        </LinearLayout>
+
+        <!--
+          Floating bottom-left pill nav. wrap_content + a small horizontal
+          padding keep it tight around the two tabs; the translucent
+          rounded surface + elevation lift it off the content; the
+          start margin lines its left edge up with the toolbar content
+          (16dp content inset) and the bottom margin floats it up.
+        -->
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/main_bottom_nav"
+            style="?attr/badaNavPillStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="64dp"
+            android:layout_gravity="bottom|start"
+            android:layout_marginStart="16dp"
+            android:layout_marginBottom="16dp"
+            android:elevation="8dp"
+            android:paddingHorizontal="4dp"
+            app:menu="@menu/bottom_nav_menu" />
+
+    </FrameLayout>
+
+</FrameLayout>
