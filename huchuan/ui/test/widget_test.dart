@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -341,6 +342,37 @@ void main() {
     expect(find.text('接收文件'), findsOneWidget);
     expect(find.text('更多设置'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('switch keeps local thumb during native request', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    installMock(mockState: state(enabled: false));
+
+    await tester.pumpWidget(const HuchuanApp());
+    await tester.pumpAndSettle();
+
+    final completer = Completer<Map<String, dynamic>>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'setReceiverEnabled') return completer.future;
+          return state(enabled: call.arguments == true);
+        });
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump();
+    expect(
+      tester.widget<Switch>(find.byType(Switch).first).value,
+      isTrue,
+    );
+
+    completer.complete(state(enabled: true));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Switch>(find.byType(Switch).first).value,
+      isTrue,
+    );
   });
 
   testWidgets('always-visible mode keeps segmented control without hints', (

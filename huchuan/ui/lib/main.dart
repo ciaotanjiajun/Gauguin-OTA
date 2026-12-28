@@ -355,6 +355,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   String? _error;
   Timer? _ticker;
   int _remaining = 0;
+  bool? _receiverOverride;
   bool _startupPermissionCheckDone = false;
 
   @override
@@ -419,6 +420,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() {
       _state = Map<String, dynamic>.from(result);
+      _receiverOverride = null;
       _loading = false;
       _error = null;
       _remaining = _intOf('visibilityRemainingSeconds');
@@ -457,6 +459,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   bool _boolOf(String key) => _state?[key] == true;
+
+  bool get _receiverEnabled => _receiverOverride ?? _boolOf('receiverEnabled');
 
   int _intOf(String key) {
     final value = _state?[key];
@@ -504,11 +508,33 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   }
 
   Future<void> _onReceiverEnabledChanged(bool value) async {
+    final oldValue = _receiverEnabled;
     if (value && _intOf('missingPermissions') > 0) {
       await _invokeAction('requestPermissions');
       if (!mounted || _intOf('missingPermissions') > 0) return;
     }
-    await _invokeState('setReceiverEnabled', value);
+    setState(() => _receiverOverride = value);
+    try {
+      final result = await _channel.invokeMapMethod<String, dynamic>(
+        'setReceiverEnabled',
+        value,
+      );
+      if (!mounted) return;
+      setState(() {
+        _state = Map<String, dynamic>.from(result ?? const {});
+        _receiverOverride = null;
+        _remaining = _intOf('visibilityRemainingSeconds');
+      });
+      _syncTicker();
+    } on PlatformException catch (e) {
+      if (!mounted) return;
+      setState(() => _receiverOverride = oldValue);
+      _toast(e.message ?? '操作失败，请重试');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _receiverOverride = oldValue);
+      _toast('操作失败，请重试');
+    }
   }
 
   void _onVisibilityChanged(Set<String> selection) {
@@ -566,6 +592,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           const SizedBox(height: HuchuanTokens.cardGap),
                           _HeroCard(
                             state: _state ?? const {},
+                            enabled: _receiverEnabled,
                             remainingSeconds: _remaining,
                           ),
                           const SizedBox(height: HuchuanTokens.cardGap),
@@ -609,7 +636,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                           const _SectionLabel('接收'),
                           const SizedBox(height: 8),
                           _ReceiveCard(
-                            enabled: _boolOf('receiverEnabled'),
+                            enabled: _receiverEnabled,
                             mode: _stringOf('visibilityMode', 'always'),
                             onEnabledChanged: _onReceiverEnabledChanged,
                             onVisibilityChanged: _onVisibilityChanged,
@@ -657,15 +684,19 @@ class _TopBar extends StatelessWidget {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.state, required this.remainingSeconds});
+  const _HeroCard({
+    required this.state,
+    required this.enabled,
+    required this.remainingSeconds,
+  });
 
   final Map<String, dynamic> state;
+  final bool enabled;
   final int remainingSeconds;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final enabled = state['receiverEnabled'] == true;
     final deviceName = state['deviceName'] is String
         ? state['deviceName'] as String
         : '我的设备';
@@ -727,7 +758,7 @@ class _HeroCard extends StatelessWidget {
                       deviceName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.headlineSmall
+                      style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(
                             color: scheme.onSurface,
                             fontWeight: FontWeight.w800,
@@ -751,7 +782,9 @@ class _HeroCard extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: scheme.primaryContainer,
+                  color: enabled
+                      ? scheme.primaryContainer
+                      : scheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(
                     HuchuanTokens.radiusIconContainer,
                   ),
@@ -765,7 +798,9 @@ class _HeroCard extends StatelessWidget {
                       ? Icons.wifi_tethering_rounded
                       : Icons.wifi_tethering_off_rounded,
                   size: 24,
-                  color: scheme.onPrimaryContainer,
+                  color: enabled
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -1018,24 +1053,27 @@ class _ReceiveCard extends StatelessWidget {
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: enabled
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          child: Divider(
-                            height: 1,
-                            color: scheme.outlineVariant.withValues(alpha: 0.6),
+                  ? SizedBox(
+                      width: double.infinity,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Divider(
+                              height: 1,
+                              color: scheme.outlineVariant.withValues(alpha: 0.6),
+                            ),
                           ),
-                        ),
-                        SizedBox(
-                          width: double.infinity,
-                          child: _VisibilityTabs(
-                            mode: mode,
-                            onChanged: onVisibilityChanged,
+                          SizedBox(
+                            width: double.infinity,
+                            child: _VisibilityTabs(
+                              mode: mode,
+                              onChanged: onVisibilityChanged,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     )
                   : const SizedBox.shrink(),
             ),
