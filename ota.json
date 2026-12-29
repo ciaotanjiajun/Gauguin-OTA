@@ -1,6 +1,6 @@
 [
   {
-    "datetime": 1798561060,
+    "datetime": 1798579861,
     "type": "nightly",
     "version": "24.0",
     "files": [
@@ -8,8 +8,8 @@
         "filename": "lineage-24.0-20261223-nightly-gauguin-signed.zip",
         "os_patch_level": "2026-12-01",
         "os_sdk_level": 37,
-        "sha256": "453ac9c74a042e648eae0661f80263facfddc0a3d2052bf8c1a3ebc53c4ba7d1",
-        "size": 1945860710,
+        "sha256": "7347b46f2ac87f638c3e7e21befb9b75d32739cfba745df145f660531cd62428",
+        "size": 1945858727,
         "url": "https://github.com/ciaotanjiajun/Gauguin-OTA/releases/download/ota-20261223/lineage-24.0-20261223-nightly-gauguin-signed.zip"
       }
     ]
