@@ -65,6 +65,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.net.Inet4Address
 import java.net.InetAddress
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -131,8 +133,28 @@ import java.util.concurrent.atomic.AtomicReference
  */
 @Suppress("TooManyFunctions") // Aggregates the receiver, consent, progress, NFC, and tile-wake glue.
 public class ReceiverForegroundService : Service() {
-    private val serviceJob: Job = SupervisorJob()
-    private val serviceScope: CoroutineScope = CoroutineScope(serviceJob + Dispatchers.IO)
+    private var serviceJob: Job = SupervisorJob()
+    private var serviceScope: CoroutineScope = CoroutineScope(serviceJob + Dispatchers.IO)
+
+    private val mainHandler: Handler = Handler(Looper.getMainLooper())
+
+    /**
+     * 关闭接收时的阻塞收尾（mDNS 反注册等待、TCP 监听关闭、BLE 初始控制服务
+     * 与广播/扫描停止）放到这个单线程执行器上跑。主线程只做状态摘除与
+     * Service 收尾，避免用户把接收开关拨到关的瞬间主线程被卡住、开关拇指
+     * 和卡片收起动画跟着掉帧。
+     */
+    private val teardownExecutor: ExecutorService =
+        Executors.newSingleThreadExecutor { runnable ->
+            Thread(runnable, "huchuan-receiver-teardown").apply { isDaemon = true }
+        }
+
+    /** 后台收尾是否还在跑（只在主线程读写）。 */
+    private var teardownInFlight: Boolean = false
+
+    /** 收尾期间又收到的启动请求，等收尾完成后补跑（只在主线程读写）。 */
+    private var pendingStartIntent: Intent? = null
+    private var hasPendingStart: Boolean = false
 
     @Volatile
     private var session: ReceiverSession? = null
@@ -246,6 +268,31 @@ public class ReceiverForegroundService : Service() {
             stopReceiverAndExit()
             return START_NOT_STICKY
         }
+
+        if (teardownInFlight) {
+            // 上一次关闭的阻塞收尾还在后台跑。先记下这次启动请求，等收尾完成后
+            // 再补跑正常启动流程，免得新旧会话的 mDNS / BLE 注册互相打断。
+            pendingStartIntent = intent
+            hasPendingStart = true
+            return START_STICKY
+        }
+
+        return handleStartIntent(intent)
+    }
+
+    /**
+     * 正常启动路径：拉前台通知、拉起 BLE 扫描与接收会话。
+     * 既由 [onStartCommand] 直接调用，也在“关闭收尾期间又打开接收”时由
+     * [finishStopReceiver] 在收尾结束后补调。
+     */
+    private fun handleStartIntent(intent: Intent?): Int {
+        if (!serviceJob.isActive) {
+            // 上一轮关闭已经取消了旧作用域（快速关→开时同一实例会被复用），
+            // 换一套新的作用域再启动，避免在已取消的作用域里 launch。
+            serviceJob = SupervisorJob()
+            serviceScope = CoroutineScope(serviceJob + Dispatchers.IO)
+        }
+        registerConsentReceiver()
 
         // Promote to the foreground BEFORE doing any setup work. Android
         // 14+ enforces that startForeground happens within
@@ -1032,16 +1079,52 @@ public class ReceiverForegroundService : Service() {
         consentReceiver = null
     }
 
-    private fun stopActiveReceiverSession() {
+    /**
+     * 关闭接收的收尾入口，可从任意线程调用。
+     *
+     * 真正可能阻塞平台调用的部分（mDNS 反注册等待、TCP 监听关闭、BLE 初始
+     * 控制服务与广播/扫描停止）统一交给 [teardownExecutor] 在后台线程执行；
+     * 主线程只做状态摘除、必须主线程的 observer 解绑，以及最后的
+     * stopForeground / stopSelf。否则用户把接收开关拨到关的瞬间，主线程会
+     * 卡在这些跨进程调用上，开关拇指和卡片收起动画跟着掉帧。
+     */
+    @Suppress("TooGenericExceptionCaught")
+    private fun stopReceiverAndExit() {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { stopReceiverAndExit() }
+            return
+        }
+        if (teardownInFlight) return
+        teardownInFlight = true
+
+        // Clear any outstanding tile-elevation record: the receiver is
+        // being torn down (explicit stop or process teardown), so a later
+        // receive-sheet dismissal must not try to "restore" by stopping a
+        // service that is already gone or re-toggling an override the user
+        // may have since changed by other means. Best-effort, idempotent.
+        TileVisibilityElevationHolder.disarm()
+        // The receiver is going away — make sure a tap can no longer read
+        // a stale tag pointing at the about-to-close TCP listener. The
+        // advertising-flow collector also clears this, but the scope is
+        // cancelled below so we clear eagerly here.
+        NfcTapLinkHolder.clear()
+        // Cold-tap cleanup: tell the radio-helper the share is over (restore the
+        // radios it enabled) and release any primer listener that was bound for a
+        // cold tap but never adopted (e.g. a refused FGS wake).
+        restoreRadiosAfterShare()
+        NfcColdReceiverPrimer.discardUnadopted()
+
+        // 协调器、待确认通知、弹窗与进度条的收尾都是轻量/内存态操作，
+        // 留在主线程同步做完，保证摘掉开关的那一刻状态就是一致的。
         consentCoordinator?.stop()
         consentCoordinator = null
         progressCoordinator?.stop()
         progressCoordinator = null
+        val ctx = applicationContext
         // Dismiss every pending consent notification we know about.
         // The connection itself will be torn down when the session
         // stops; without explicit dismissal the heads-up would linger
         // pointing at a dead connection.
-        val ctx = applicationContext
         ConsentRegistry.instance.snapshotIds().forEach { id ->
             ConsentRegistry.instance.unregister(id)
             ConsentNotification.dismiss(ctx, id)
@@ -1062,42 +1145,21 @@ public class ReceiverForegroundService : Service() {
             TransferProgressNotification.dismiss(ctx, id)
         }
 
-        // Stop the gate before the session so its delayed unpublish
-        // coroutine can no longer fire after `session.stop()` has
-        // already torn the AdvertiseHandle down.
-        mdnsGate?.stop()
+        // 先把状态引用同步摘掉：后台收尾跑完之前如果用户又打开了接收，
+        // 新一轮启动看到的是干净的初始态，不会和旧对象打架。
+        val gateToStop = mdnsGate
         mdnsGate = null
-
-        session?.stop()
+        val sessionToStop = session
         session = null
-        ActiveDiscoveryHolder.clear()
-        discoveryDiagnosticsJob?.cancel()
+        val advertiserToStop = bleAdvertiser
+        bleAdvertiser = null
+        val scannerToStop = bleScanner
+        bleScanner = null
+        val diagnosticsToCancel = discoveryDiagnosticsJob
         discoveryDiagnosticsJob = null
 
-        // Stop the receiver-side BLE pulse advertiser after the mDNS
-        // gate and session are down so a stale registration never
-        // outlives the old identity while a new session is starting.
-        bleAdvertiser?.stop()
-    }
-
-    private fun stopReceiverAndExit() {
-        // Clear any outstanding tile-elevation record: the receiver is
-        // being torn down (explicit stop or process teardown), so a later
-        // receive-sheet dismissal must not try to "restore" by stopping a
-        // service that is already gone or re-toggling an override the user
-        // may have since changed by other means. Best-effort, idempotent.
-        TileVisibilityElevationHolder.disarm()
-        // The receiver is going away — make sure a tap can no longer read
-        // a stale tag pointing at the about-to-close TCP listener. The
-        // advertising-flow collector also clears this, but the scope is
-        // cancelled below so we clear eagerly here.
-        NfcTapLinkHolder.clear()
-        // Cold-tap cleanup: tell the radio-helper the share is over (restore the
-        // radios it enabled) and release any primer listener that was bound for a
-        // cold tap but never adopted (e.g. a refused FGS wake).
-        restoreRadiosAfterShare()
-        NfcColdReceiverPrimer.discardUnadopted()
-        stopActiveReceiverSession()
+        ActiveDiscoveryHolder.clear()
+        ActiveBleScannerHolder.clear()
         unregisterConsentReceiverIfNeeded()
 
         // Detach the ProcessLifecycleOwner observer first — once the
@@ -1106,22 +1168,49 @@ public class ReceiverForegroundService : Service() {
         // observer attached past `stopReceiverAndExit` would leak the
         // service through the global ProcessLifecycleOwner.
         processLifecycleObserver?.let { observer ->
-            runOnMainThread {
-                ProcessLifecycleOwner.get().lifecycle.removeObserver(observer)
-            }
+            ProcessLifecycleOwner.get().lifecycle.removeObserver(observer)
         }
         processLifecycleObserver = null
         onReceiverRunningChanged?.invoke(false)
 
-        // Stop the BLE scanner before cancelling the scope so the
-        // platform `stopScan` actually runs synchronously; otherwise
-        // the registration could outlive the service for a window.
-        bleScanner?.stop()
-        bleScanner = null
-        ActiveBleScannerHolder.clear()
-        bleAdvertiser = null
+        teardownExecutor.execute {
+            try {
+                // Stop the gate before the session so its delayed unpublish
+                // coroutine can no longer fire after `session.stop()` has
+                // already torn the AdvertiseHandle down.
+                gateToStop?.stop()
+                sessionToStop?.stop()
+                diagnosticsToCancel?.cancel()
+                // Stop the receiver-side BLE pulse advertiser after the mDNS
+                // gate and session are down so a stale registration never
+                // outlives the old identity while a new session is starting.
+                advertiserToStop?.stop()
+                scannerToStop?.stop()
+            } catch (t: Throwable) {
+                DiagnosticLog.w(NFC_WAKE_TAG, "receiver teardown failed: $t")
+            } finally {
+                mainHandler.post { finishStopReceiver() }
+            }
+        }
+    }
+
+    /**
+     * 后台收尾结束后的主线程收口：没有新的启动请求才真正停掉服务；
+     * 如果收尾期间用户又把接收打开了（[hasPendingStart]），就保留服务实例、
+     * 换新作用域后按正常启动流程补跑。
+     */
+    private fun finishStopReceiver() {
+        teardownInFlight = false
+        val pendingIntent = pendingStartIntent
+        pendingStartIntent = null
+        val hadPending = hasPendingStart
+        hasPendingStart = false
 
         serviceJob.cancel()
+        if (hadPending && ReceiverMasterSwitch.isEnabled(this)) {
+            handleStartIntent(pendingIntent)
+            return
+        }
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }

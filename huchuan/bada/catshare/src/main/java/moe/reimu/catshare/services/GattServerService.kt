@@ -324,23 +324,28 @@ class GattServerService : Service() {
         }
         sendBroadcast(ServiceState.getUpdateIntent(false))
 
-        try {
-            advertisingSet?.run {
-                btAdvertiser?.stopAdvertisingSet(advSetCallback)
-            }
-
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to stop advertising", e)
-        }
+        // 停止 BLE 广播与关闭 GATT server 都是跨进程调用，留在主线程上会在
+        // 用户关闭互传接收开关的瞬间和界面收起动画抢帧；这里把引用摘下来交给
+        // 后台线程收尾，onDestroy 立刻返回。
+        val advSet = advertisingSet
         advertisingSet = null
-
-
-        try {
-            gattServer?.close()
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to stop GATT server", e)
-        }
+        val advertiser = btAdvertiser
+        val server = gattServer
         gattServer = null
+        Thread({
+            try {
+                advSet?.run {
+                    advertiser?.stopAdvertisingSet(advSetCallback)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to stop advertising", e)
+            }
+            try {
+                server?.close()
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to stop GATT server", e)
+            }
+        }, "huchuan-catshare-teardown").start()
     }
 
     private fun updateMacAddress(mac: String) {
