@@ -376,6 +376,38 @@ void main() {
     );
   });
 
+  testWidgets('switch keeps local thumb when receiver is turned off', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    installMock(mockState: state(enabled: true));
+
+    await tester.pumpWidget(const HuchuanApp());
+    await tester.pumpAndSettle();
+
+    final completer = Completer<Map<String, dynamic>>();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          if (call.method == 'setReceiverEnabled') return completer.future;
+          return state(enabled: call.arguments == true);
+        });
+
+    await tester.tap(find.byType(Switch).first);
+    await tester.pump();
+    expect(
+      tester.widget<Switch>(find.byType(Switch).first).value,
+      isFalse,
+    );
+    expect(find.text('接收已关闭'), findsOneWidget);
+
+    completer.complete(state(enabled: false));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Switch>(find.byType(Switch).first).value,
+      isFalse,
+    );
+  });
+
   testWidgets('always-visible mode keeps segmented control without hints', (
     tester,
   ) async {

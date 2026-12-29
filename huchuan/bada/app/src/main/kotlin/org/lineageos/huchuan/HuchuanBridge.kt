@@ -8,7 +8,10 @@ package org.lineageos.huchuan
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import androidx.core.content.ContextCompat
+import java.util.concurrent.Executors
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import org.lineageos.huchuan.battery.BatteryOptimizationOemHelper
@@ -27,14 +30,26 @@ import org.lineageos.huchuan.transfer.TransferExpertViewPreferences
  * the QS tile, system share sheet and the Flutter UI observe one state.
  */
 internal class HuchuanBridge(private val activity: MainActivity) : MethodChannel.MethodCallHandler {
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val background = Executors.newSingleThreadExecutor()
+
+    internal fun dispose() {
+        background.shutdown()
+    }
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
             "getState" -> result.success(currentState())
             "getDynamicColors" -> result.success(currentDynamicPalettes())
             "setReceiverEnabled" -> {
                 val enabled = call.arguments as? Boolean ?: false
-                ReceiverVisibilityController.setEnabled(activity, enabled)
-                result.success(currentState())
+                // 服务停止 / 共享偏好写入放到后台线程，避免主线程被短暂阻塞、
+                // 关掉接收时开关与收起动画起手一顿；状态读回后再回到主线程回复。
+                background.execute {
+                    ReceiverVisibilityController.setEnabled(activity, enabled)
+                    val state = currentState()
+                    mainHandler.post { result.success(state) }
+                }
             }
             "setVisibilityMode" -> {
                 val mode = call.arguments as? String ?: ReceiverVisibilityController.MODE_ALWAYS

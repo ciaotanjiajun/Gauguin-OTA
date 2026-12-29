@@ -356,6 +356,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Timer? _ticker;
   int _remaining = 0;
   bool? _receiverOverride;
+  int _receiverRequestSeq = 0;
   bool _startupPermissionCheckDone = false;
 
   @override
@@ -513,13 +514,27 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       await _invokeAction('requestPermissions');
       if (!mounted || _intOf('missingPermissions') > 0) return;
     }
+    // 先在本帧把本地开关与顶部卡片切到目标态；原生状态切换放到下一帧再
+    // 下发，避免主线程被服务停止、共享偏好写入短暂阻塞，导致关闭动画起手一顿。
     setState(() => _receiverOverride = value);
+    final seq = ++_receiverRequestSeq;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || seq != _receiverRequestSeq) return;
+      _applyReceiverEnabled(value, oldValue, seq);
+    });
+  }
+
+  Future<void> _applyReceiverEnabled(
+    bool value,
+    bool oldValue,
+    int seq,
+  ) async {
     try {
       final result = await _channel.invokeMapMethod<String, dynamic>(
         'setReceiverEnabled',
         value,
       );
-      if (!mounted) return;
+      if (!mounted || seq != _receiverRequestSeq) return;
       setState(() {
         _state = Map<String, dynamic>.from(result ?? const {});
         _receiverOverride = null;
@@ -527,11 +542,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       });
       _syncTicker();
     } on PlatformException catch (e) {
-      if (!mounted) return;
+      if (!mounted || seq != _receiverRequestSeq) return;
       setState(() => _receiverOverride = oldValue);
       _toast(e.message ?? '操作失败，请重试');
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || seq != _receiverRequestSeq) return;
       setState(() => _receiverOverride = oldValue);
       _toast('操作失败，请重试');
     }

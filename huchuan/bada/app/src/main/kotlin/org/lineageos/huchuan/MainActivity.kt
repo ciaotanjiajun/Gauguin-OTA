@@ -63,6 +63,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         channel?.setMethodCallHandler(null)
+        bridge?.dispose()
         channel = null
         bridge = null
         super.onDestroy()

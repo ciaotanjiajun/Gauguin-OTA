@@ -77,8 +77,8 @@ android {
             libs.versions.targetSdk
                 .get()
                 .toInt()
-        versionCode = 2026122903
-        versionName = "20261229.3"
+        versionCode = 2026123001
+        versionName = "20261230.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
