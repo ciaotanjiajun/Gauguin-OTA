@@ -278,7 +278,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Card), findsNWidgets(3));
-    expect(find.byType(Chip), findsNWidgets(2));
+    expect(find.text('互传联盟'), findsOneWidget);
+    expect(find.text('谷歌互传'), findsOneWidget);
     expect(find.byType(MaterialBanner), findsNothing);
     expect(
       find.ancestor(of: find.text('发送文件'), matching: find.byType(FilledButton)),

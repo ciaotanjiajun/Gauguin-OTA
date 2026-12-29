@@ -706,16 +706,24 @@ class _HeroCard extends StatelessWidget {
         ? '接收已关闭'
         : (mode == 'timed' ? '接收中 · 剩余 $countdown' : '接收中 · 附近可见');
     final baseTheme = Theme.of(context);
+    final lightTheme = scheme.brightness == Brightness.light;
+    final heroBackground = lightTheme
+        ? scheme.inverseSurface
+        : scheme.surfaceContainerHigh;
+    final heroForeground = lightTheme
+        ? scheme.onInverseSurface
+        : scheme.onSurface;
+    final heroMuted = lightTheme
+        ? scheme.onInverseSurface.withValues(alpha: 0.72)
+        : scheme.onSurfaceVariant;
+    final heroAccent = lightTheme ? scheme.inversePrimary : scheme.primary;
     return Theme(
       data: baseTheme.copyWith(
         cardTheme: baseTheme.cardTheme.copyWith(
-          color: scheme.surfaceContainerHigh,
+          color: heroBackground,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(HuchuanTokens.radiusMainCard),
-            side: BorderSide(
-              color: scheme.outlineVariant.withValues(alpha: 0.7),
-              width: 0.8,
-            ),
+            side: BorderSide.none,
           ),
         ),
       ),
@@ -734,7 +742,7 @@ class _HeroCard extends StatelessWidget {
                           width: 8,
                           height: 8,
                           decoration: BoxDecoration(
-                            color: enabled ? scheme.primary : scheme.outline,
+                            color: enabled ? heroAccent : heroMuted,
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -745,8 +753,8 @@ class _HeroCard extends StatelessWidget {
                             style: Theme.of(context).textTheme.labelMedium
                                 ?.copyWith(
                                   color: enabled
-                                      ? scheme.primary
-                                      : scheme.onSurfaceVariant,
+                                      ? heroAccent
+                                      : heroMuted,
                                   fontWeight: FontWeight.w600,
                                 ),
                           ),
@@ -760,7 +768,7 @@ class _HeroCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleLarge
                           ?.copyWith(
-                            color: scheme.onSurface,
+                            color: heroForeground,
                             fontWeight: FontWeight.w800,
                             height: 1.15,
                           ),
@@ -769,9 +777,17 @@ class _HeroCard extends StatelessWidget {
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
-                      children: const [
-                        _ProtocolChip(label: '互传联盟'),
-                        _ProtocolChip(label: '谷歌互传'),
+                      children: [
+                        _ProtocolChip(
+                          label: '互传联盟',
+                          background: heroForeground.withValues(alpha: 0.12),
+                          foreground: heroForeground,
+                        ),
+                        _ProtocolChip(
+                          label: '谷歌互传',
+                          background: heroForeground.withValues(alpha: 0.12),
+                          foreground: heroForeground,
+                        ),
                       ],
                     ),
                   ],
@@ -783,15 +799,12 @@ class _HeroCard extends StatelessWidget {
                 height: 44,
                 decoration: BoxDecoration(
                   color: enabled
-                      ? scheme.primaryContainer
-                      : scheme.surfaceContainerHighest,
+                      ? (lightTheme ? heroAccent : scheme.primaryContainer)
+                      : heroForeground.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(
                     HuchuanTokens.radiusIconContainer,
                   ),
-                  border: Border.all(
-                    color: scheme.outlineVariant.withValues(alpha: 0.7),
-                    width: 1,
-                  ),
+                  border: Border.all(color: Colors.transparent),
                 ),
                 child: Icon(
                   enabled
@@ -799,8 +812,8 @@ class _HeroCard extends StatelessWidget {
                       : Icons.wifi_tethering_off_rounded,
                   size: 24,
                   color: enabled
-                      ? scheme.onPrimaryContainer
-                      : scheme.onSurfaceVariant,
+                      ? (lightTheme ? heroBackground : scheme.onPrimaryContainer)
+                      : heroForeground,
                 ),
               ),
             ],
@@ -812,16 +825,25 @@ class _HeroCard extends StatelessWidget {
 }
 
 class _ProtocolChip extends StatelessWidget {
-  const _ProtocolChip({required this.label});
+  const _ProtocolChip({
+    required this.label,
+    required this.background,
+    required this.foreground,
+  });
 
   final String label;
+  final Color background;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context) {
-    return Chip(
-      label: Text(label),
-      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      visualDensity: VisualDensity.compact,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(HuchuanTokens.radiusIconContainer),
+      ),
+      child: Text(label, style: TextStyle(color: foreground, fontSize: 14)),
     );
   }
 }
