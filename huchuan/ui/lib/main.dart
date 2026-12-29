@@ -1048,34 +1048,37 @@ class _ReceiveCard extends StatelessWidget {
                 Switch(value: enabled, onChanged: onEnabledChanged),
               ],
             ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.topCenter,
-              child: enabled
-                  ? SizedBox(
-                      width: double.infinity,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(
-                              height: 1,
-                              color: scheme.outlineVariant.withValues(alpha: 0.6),
+            SizedBox(
+              width: double.infinity,
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: enabled
+                    ? SizedBox(
+                        width: double.infinity,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              child: Divider(
+                                height: 1,
+                                color: scheme.outlineVariant.withValues(alpha: 0.6),
+                              ),
                             ),
-                          ),
-                          SizedBox(
-                            width: double.infinity,
-                            child: _VisibilityTabs(
-                              mode: mode,
-                              onChanged: onVisibilityChanged,
+                            SizedBox(
+                              width: double.infinity,
+                              child: _VisibilityTabs(
+                                mode: mode,
+                                onChanged: onVisibilityChanged,
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : const SizedBox.shrink(),
+                          ],
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
             ),
           ],
         ),
